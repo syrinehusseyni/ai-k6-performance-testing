@@ -17,6 +17,8 @@ READS = {
     "findOneMemberByEmail": ("GET", "/members/search/email?email=ens0%40lab.tn"),
     "findEtudiantsByEncadrant": ("GET", "/members/enseignant/1/etudiants"),
     "findMembers": ("GET", "/members"),
+    # Present in the project's OpenAPI file and controller; keep a bounded page size.
+    "findMembersPaginated": ("GET", "/members/page?page=0&size=100"),
 }
 KNOWN_OPERATIONS = set(READS) | {
     "addMember", "addMember_1", "updateMember", "updateMember_1", "deleteMember"

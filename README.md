@@ -8,7 +8,7 @@ This repository is a scoped implementation of Project 10 for one system under te
 - A committed plan JSON Schema and API-aware semantic validator at `ai/schemas/test-plan.schema.json` and `tools/validate_plan.py`; the deterministic renderer runs validation before rendering.
 - Direct LLM/import generation workflow in `tools/generate_with_llm.py`; candidates and attempt metadata are retained under `ai/output/script_attempts/` and `k6/ai-generated/`.
 - k6 inspect and optional low-load smoke validation for direct candidates. A prepare/apply repair workflow supports at most two immutable attempts and lets you inspect a prompt before sending it to Claude. Historical generation attempts still record zero repairs.
-- Read-only test traffic for the original five GET operations. A separate paginated GET endpoint is available at `/members/page` and has an experimental candidate.
+- Read-only test traffic for the original five GET operations. The documented paginated GET endpoint `/members/page` is also supported by the deterministic renderer with a bounded `page=0&size=100` request; keep pagination results separate when interpreting the earlier endpoint experiment.
 - Existing k6 summaries/raw exports under `results/`, and an initial hand-written load comparator at `k6/baseline/load.js`.
 - A human-review record template at `docs/HUMAN_REVIEW_TEMPLATE.md`.
 
