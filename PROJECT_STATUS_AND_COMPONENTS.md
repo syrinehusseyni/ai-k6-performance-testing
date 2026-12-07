@@ -179,7 +179,7 @@ One six-minute AI-first pair was run on 2026-12-01, with a maximum of 25 VUs:
 
 Both console outputs displayed thresholds as passed and the user recorded exit code 0. The pair was sequential, unpaced, and very high volume. Treat it as historical observation, not a conclusive comparison. Its older summary JSON has inconsistent threshold fields; preserve those files and rely on the recorded console/exit code rather than altering historical data.
 
-### Two paced comparison pairs
+### Two completed paced comparison pairs
 
 Both pairs used the same two-minute profile, a maximum of 5 VUs, and one-second pacing, with the same endpoint mix/checks/thresholds. Both console runs in each pair showed passing thresholds, 100% checks, zero HTTP failures, and exit code 0.
 
@@ -191,6 +191,14 @@ Both pairs used the same two-minute profile, a maximum of 5 VUs, and one-second 
 The new machine-readable summary files agree with the console on metrics and checks but do not contain a separate threshold-status object in these actual outputs. The console threshold table and process exit code are the recorded threshold evidence.
 
 **Interpretation:** throughput was nearly identical across all four runs (about 2.825–2.839 req/s). p95 varied with the run order; the manual script was close to AI in the AI-first pair but had a much higher p95 when it ran first. These results do not establish a winner. Report the individual runs and order variability. A third pair is optional if the team wants more evidence or the professor expects stronger repetition.
+
+### Later invalid attempts
+
+- `20261201-232810`: interrupted after the AI script began; only 12 AI requests were recorded and no manual summary exists.
+- `20261207-201117`: both scripts exited 99; each recorded 345 requests, 100% HTTP failures, zero data received and zero successful checks. Treat this as an API availability failure, not a performance measurement. The exact connection error is not present in the saved summary.
+- `20261207-201543`: manual-first attempt; both scripts exited 99, with all 345 requests failing and no data received.
+
+The comparison runner now performs a GET `/members/1` preflight before generating load, saves each k6 console stream to a separate log, and stops the pair after a nonzero k6 exit. These safeguards were added after the failed attempts.
 
 ---
 
@@ -210,9 +218,9 @@ The new machine-readable summary files agree with the console on metrics and che
 ### Remaining essentials
 
 1. Complete a human review record for the exact candidate/script used in the presentation and note its hash.
-2. Finalize the report/evaluation: explain first-attempt validity, the two comparison pairs, p95 variability, throughput similarity, local environment, limitations, and why no winner is claimed.
+2. Finalize the report/evaluation: explain first-attempt validity, the two successful comparison pairs, failed attempts, p95 variability, throughput similarity, local environment, limitations, and why no winner is claimed.
 3. Verify `openapi.json` against the running service's Springdoc output, especially the manually added pagination route, if this has not already been done.
-4. Prepare the reproducible demo/presentation: request/AI plan -> validation -> generated profile/script -> k6 run -> results -> critical evaluation.
+4. Prepare the reproducible demo/presentation using `docs/FINAL_DEMO_CHECKLIST.md`: request/AI plan -> validation -> generated profile/script -> k6 run -> results -> critical evaluation.
 5. Make sure the README commands and paths reflect the current repository, and keep credentials out of examples/logs.
 
 ### Secondary/optional work unless the rubric requires it

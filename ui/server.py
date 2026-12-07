@@ -6,6 +6,7 @@ action routes; no route accepts a filesystem path or arbitrary command.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import threading
@@ -38,13 +39,32 @@ def comparison_runs():
         metrics = {m.get("name"): m.get("values", {}) for m in data.get("results", {}).get("metrics", [])}
         checks = {m.get("name"): m.get("values", {}) for m in data.get("results", {}).get("checks", {}).get("metrics", [])}
         label = "AI" if path.name.startswith("ai-") else "Manual"
+        run_id = path.name.removeprefix(f"{label.lower()}-paced-").removesuffix("-summary.json")
+        exit_code = None
+        for transcript in folder.glob(f"paced-comparison-{run_id}-*.txt"):
+            match = re.search(rf"(?im)^\s*{label.lower()} exit code:\s*(-?\d+)", transcript.read_text(encoding="utf-8", errors="replace"))
+            if match:
+                exit_code = int(match.group(1))
+                break
+        failed_rate = metrics.get("http_req_failed", {}).get("rate")
+        check_rate = checks.get("checks_succeeded", {}).get("rate")
+        data_status = (
+            "Run incomplete: no exit code recorded" if exit_code is None
+            else f"k6 exited {exit_code}" if exit_code != 0
+            else "All requests failed" if failed_rate == 1
+            else "HTTP errors present" if (failed_rate or 0) > 0
+            else "Checks failed" if (check_rate is not None and check_rate < 1)
+            else "k6 exited 0; see console for thresholds"
+        )
         items.append({
             "run": path.name.removesuffix("-summary.json"), "kind": label,
+            "exit_code": exit_code,
             "duration_s": data.get("config", {}).get("duration"),
             "requests": metrics.get("http_reqs", {}).get("count"),
             "p95_ms": metrics.get("http_req_duration", {}).get("p95"),
-            "failed_rate": metrics.get("http_req_failed", {}).get("rate"),
-            "checks_pass_rate": checks.get("checks_succeeded", {}).get("rate"),
+            "failed_rate": failed_rate,
+            "checks_pass_rate": check_rate,
+            "data_status": data_status,
             "k6_version": data.get("metadata", {}).get("k6_version"),
         })
     return items

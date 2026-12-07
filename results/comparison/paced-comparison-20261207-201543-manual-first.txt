@@ -1,0 +1,37 @@
+﻿**********************
+Début de la transcription Windows PowerShell
+Heure de début : 20261207201543
+Nom d'utilisateur : SYRINE\ASUS
+Utilisateur runAs :  SYRINE\ASUS
+Nom de la configuration : 
+Ordinateur : SYRINE (Microsoft Windows NT 10.0.26300.0)
+Application hôte : C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Users\ASUS\Documents\workspace-spring-tools-for-eclipse-5.0.1.RELEASE\member-service-perf\tools\run_comparison.ps1 -Order manual-first
+ID de processus : 33432
+PSVersion: 5.1.26100.9711
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9711
+BuildVersion: 10.0.26100.9711
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcription démarrée, le fichier de sortie est C:\Users\ASUS\Documents\workspace-spring-tools-for-eclipse-5.0.1.RELEASE\member-service-perf\results\comparison\paced-comparison-20261207-201543-manual-first.txt
+Running paced comparison against http://localhost:8000 in order: manual-first
+Each script runs for about two minutes, with at most 5 VUs and a 1-second pause per iteration.
+Inspecting manual script before sending requests.
+
+Inspecting ai script before sending requests.
+
+Starting manual: C:\Users\ASUS\Documents\workspace-spring-tools-for-eclipse-5.0.1.RELEASE\member-service-perf\k6\comparison\manual-load-paced.js
+
+manual exit code: 99
+Summary: C:\Users\ASUS\Documents\workspace-spring-tools-for-eclipse-5.0.1.RELEASE\member-service-perf\results\comparison\manual-paced-20261207-201543-summary.json
+Starting ai: C:\Users\ASUS\Documents\workspace-spring-tools-for-eclipse-5.0.1.RELEASE\member-service-perf\k6\comparison\ai-load-paced.js
+
+ai exit code: 99
+Summary: C:\Users\ASUS\Documents\workspace-spring-tools-for-eclipse-5.0.1.RELEASE\member-service-perf\results\comparison\ai-paced-20261207-201543-summary.json
+**********************
+Fin de la transcription Windows PowerShell
+Heure de fin : 20261207201945
+**********************

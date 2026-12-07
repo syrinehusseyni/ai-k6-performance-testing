@@ -13,6 +13,7 @@ This repository is a scoped implementation of Project 10 for one system under te
 - A human-review record template at `docs/HUMAN_REVIEW_TEMPLATE.md`.
 
 See [the evaluation](docs/EVALUATION_V0.md) for results and evidence caveats, and [the project roadmap](docs/PROJECT_PLAN.md) for remaining work.
+See the [final demo checklist](docs/FINAL_DEMO_CHECKLIST.md) for the presentation sequence, known failed comparison attempts, and remaining human tasks.
 
 ## Local demo interface
 

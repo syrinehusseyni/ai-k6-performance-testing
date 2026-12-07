@@ -184,6 +184,14 @@ The paced results do not establish a winner. Throughput was nearly identical in 
 
 The paced runs received 130–152 MB each, a large reduction from 54–63 GB in the original unpaced profile. The two-minute paced workload is the safer comparison workload used for the current evaluation.
 
+### Later interrupted/failed attempts (not comparison evidence)
+
+- Run `20261201-232810` was interrupted shortly after the AI script started when the dashboard was stopped. Its AI summary contains only 12 requests; no manual summary was produced. Do not count it as a pair.
+- Run `20261207-201117` produced summaries for both scripts, but each k6 process exited with code 99. Each summary records 345 requests, a 100% HTTP failure rate, zero received data, and zero successful checks. This is not performance evidence and strongly suggests the API was not responding at the configured address at that time; the exact connection error is not preserved in the summary. Verify `GET http://localhost:8000/members/1` returns HTTP 200 before retrying.
+- A manual-first attempt `20261207-201543` also completed with both k6 processes exiting 99. Both summaries record 345 requests, a 100% HTTP failure rate, zero received data, and zero successful checks. Do not count it as a completed pair.
+
+The comparison runner now has an API preflight, saves each k6 console stream to a per-run log, and stops after the first nonzero k6 exit code. These safeguards were added after the recorded failed attempts. Re-run only after the local API and seeded member are confirmed available.
+
 ## 7. Smoke-test evidence and limitations
 
 ### Fresh verified smoke (2026-12-01)
@@ -216,7 +224,7 @@ The smoke returned 862 MB in about one minute. This is a substantial response vo
 - All five renderer-generated scripts passed first-attempt syntax and initialization validation.
 - Direct AI-generated scripts were also evaluated and their first-attempt outcomes recorded.
 - Runtime measurements cover load, stress, spike, and soak scenarios.
-- A like-for-like hand-written load script and two paced comparison pairs are available; the small sample has not established a performance winner.
+- A like-for-like hand-written load script and two completed paced comparison pairs are available; the small sample has not established a performance winner. Later attempts were interrupted or failed because all requests failed and are excluded.
 - The generated workload is read-only, reducing the risk of corrupting seeded test data.
 - Both summary and raw k6 outputs are retained.
 
@@ -225,7 +233,7 @@ The smoke returned 862 MB in about one minute. This is a substantial response vo
 - Only four direct API-generated scripts are recorded; this is a small sample.
 - The original planner model and settings were not captured.
 - The saved AI plan is converted through a deterministic renderer, so the final scripts are not direct LLM code-generation outputs.
-- Some historical smoke/load summary data requires verification; the fresh generated-profile smoke and two paced comparisons passed their console thresholds.
+- Some historical smoke/load summary data requires verification; the fresh generated-profile smoke and two completed paced comparisons passed their console thresholds.
 - Older saved threshold booleans conflict with displayed percentiles; preserve this caveat for those historical results and do not generalize their threshold outcomes.
 - The bounded repair tool was exercised on a synthetic fixture, but Groq repair 1 failed the one-request-per-iteration workload policy and repair 2 is pending; no completed human-review records are present yet.
 - Historical workloads have no think time and generated very large response volumes.
@@ -242,4 +250,4 @@ The smoke returned 862 MB in about one minute. This is a substantial response vo
 
 The V0 workflow demonstrates that structured AI-generated performance plans can be converted into executable k6 scripts and validated systematically. The renderer-generated profiles achieved a 5/5 first-attempt syntax/initialization pass rate. Direct AI-generated scripts had a 2/4 recorded first-attempt validity rate, despite all four passing k6 inspection.
 
-The saved historical profiles provide preliminary runtime observations, with caveats for older summary exports. Two safer, paced AI/manual pairs have now been run in opposite orders. All four console runs passed their displayed thresholds, checks and HTTP failure criteria, with exit code 0. Throughput was nearly identical, while p95 varied substantially with run order; these results do not establish that either script is faster. The essential comparison is now demonstrated at a small scale. Remaining essentials are to present these metrics and limitations in the final evaluation, complete the demo/presentation and verify the OpenAPI input. More repetitions are optional if time permits or the professor expects a stronger performance conclusion. Synthetic repair attempt 2 and Docker infrastructure are secondary unless required by the instructor.
+The saved historical profiles provide preliminary runtime observations, with caveats for older summary exports. Two safer, paced AI/manual pairs completed successfully in opposite orders. All four console runs passed their displayed thresholds, checks and HTTP failure criteria, with exit code 0. Throughput was nearly identical, while p95 varied substantially with run order; these results do not establish that either script is faster. Later interrupted and API-unavailable attempts are recorded separately and excluded from the comparison. The essential comparison is demonstrated at a small scale. Remaining work is the human review record, final demo/report, and OpenAPI verification. More repetitions are optional if time permits or the professor expects stronger evidence. Synthetic repair attempt 2 and Docker infrastructure are secondary unless required by the instructor.

@@ -1,0 +1,163 @@
+{
+    "config": {
+        "duration": 120.8321818,
+        "execution": "local",
+        "script": "// Evaluation copy of the direct AI load candidate.\n// Relative endpoint weights, checks, and thresholds are unchanged.\n// This short, paced profile is for a safer comparison run; it does not\n// replace or modify the original AI-generated candidate.\nimport http from 'k6/http';\nimport { check, sleep } from 'k6';\n\nexport const options = {\n  scenarios: {\n    load: {\n      executor: 'ramping-vus',\n      startVUs: 0,\n      gracefulRampDown: '10s',\n      stages: [\n        { duration: '30s', target: 2 },\n        { duration: '30s', target: 5 },\n        { duration: '30s', target: 5 },\n        { duration: '30s', target: 0 },\n      ],\n    },\n  },\n  thresholds: {\n    http_req_duration: ['p(95)<500'],\n    http_req_failed: ['rate<0.01'],\n    checks: ['rate>0.99'],\n  },\n};\n\nconst baseUrl = (__ENV.BASE_URL || 'http://localhost:8000').replace(/\\/$/, '');\nconst operations = [\n  { operationId: 'findOneMemberById', weight: 27.78, url: () => `${baseUrl}/members/1` },\n  { operationId: 'findOneMemberByCin', weight: 16.67, url: () => `${baseUrl}/members/search/cin?cin=${encodeURIComponent('E0000000')}` },\n  { operationId: 'findOneMemberByEmail', weight: 16.67, url: () => `${baseUrl}/members/search/email?email=${encodeURIComponent('ens0@lab.tn')}` },\n  { operationId: 'findEtudiantsByEncadrant', weight: 22.22, url: () => `${baseUrl}/members/enseignant/1/etudiants` },\n  { operationId: 'findMembers', weight: 16.67, url: () => `${baseUrl}/members` },\n];\n\nfunction pickOperation() {\n  const draw = Math.random() * 100;\n  let cumulative = 0;\n  for (const operation of operations) {\n    cumulative += operation.weight;\n    if (draw < cumulative) return operation;\n  }\n  return operations[operations.length - 1];\n}\n\nexport default function () {\n  const operation = pickOperation();\n  const response = http.get(operation.url(), {\n    tags: { operation: operation.operationId },\n  });\n  check(response, {\n    [`${operation.operationId} ok`]: (res) => res.status === 200 && res.body && res.body.length > 0,\n  });\n  sleep(1);\n}\n"
+    },
+    "metadata": {
+        "generated_at": "2026-12-07T20:13:21.514371+01:00",
+        "k6_version": "2.3.0"
+    },
+    "results": {
+        "checks": {
+            "metrics": [
+                {
+                    "contains": "default",
+                    "name": "checks_total",
+                    "type": "counter",
+                    "values": {
+                        "count": 345
+                    }
+                },
+                {
+                    "contains": "default",
+                    "name": "checks_failed",
+                    "type": "rate",
+                    "values": {
+                        "matches": 345,
+                        "rate": 1,
+                        "total": 345
+                    }
+                },
+                {
+                    "contains": "default",
+                    "name": "checks_succeeded",
+                    "type": "rate",
+                    "values": {
+                        "matches": 0,
+                        "rate": 0,
+                        "total": 345
+                    }
+                }
+            ],
+            "results": [
+                {
+                    "fails": 91,
+                    "name": "findOneMemberById ok",
+                    "passes": 0
+                },
+                {
+                    "fails": 72,
+                    "name": "findEtudiantsByEncadrant ok",
+                    "passes": 0
+                },
+                {
+                    "fails": 58,
+                    "name": "findMembers ok",
+                    "passes": 0
+                },
+                {
+                    "fails": 53,
+                    "name": "findOneMemberByEmail ok",
+                    "passes": 0
+                },
+                {
+                    "fails": 71,
+                    "name": "findOneMemberByCin ok",
+                    "passes": 0
+                }
+            ]
+        },
+        "metrics": [
+            {
+                "contains": "default",
+                "name": "http_req_failed",
+                "type": "rate",
+                "values": {
+                    "matches": 345,
+                    "rate": 1,
+                    "total": 345
+                }
+            },
+            {
+                "contains": "time",
+                "name": "http_req_duration",
+                "type": "trend",
+                "values": {
+                    "avg": 0,
+                    "max": 0,
+                    "med": 0,
+                    "min": 0,
+                    "p90": 0,
+                    "p95": 0
+                }
+            },
+            {
+                "contains": "default",
+                "name": "http_reqs",
+                "type": "counter",
+                "values": {
+                    "count": 345
+                }
+            },
+            {
+                "contains": "default",
+                "name": "vus_max",
+                "type": "gauge",
+                "values": {
+                    "max": 5,
+                    "min": 5,
+                    "value": 5
+                }
+            },
+            {
+                "contains": "default",
+                "name": "iterations",
+                "type": "counter",
+                "values": {
+                    "count": 345
+                }
+            },
+            {
+                "contains": "time",
+                "name": "iteration_duration",
+                "type": "trend",
+                "values": {
+                    "avg": 1003.8292791304351,
+                    "max": 1602.9856,
+                    "med": 1001.9622,
+                    "min": 1000.4661,
+                    "p90": 1003.11208,
+                    "p95": 1003.4713999999999
+                }
+            },
+            {
+                "contains": "default",
+                "name": "vus",
+                "type": "gauge",
+                "values": {
+                    "max": 5,
+                    "min": 0,
+                    "value": 1
+                }
+            },
+            {
+                "contains": "data",
+                "name": "data_sent",
+                "type": "counter",
+                "values": {
+                    "count": 0
+                }
+            },
+            {
+                "contains": "data",
+                "name": "data_received",
+                "type": "counter",
+                "values": {
+                    "count": 0
+                }
+            }
+        ]
+    },
+    "version": "1.0.0"
+}
