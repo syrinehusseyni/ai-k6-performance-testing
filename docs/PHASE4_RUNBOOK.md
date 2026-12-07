@@ -8,6 +8,8 @@ Run commands from the repository root in PowerShell. Keep the API, smoke, and re
 
 Start PostgreSQL using your normal local method. In PowerShell Terminal 1, set the DB password without putting the literal password into the command history, then start the API:
 
+If a database password was ever committed to or pushed with this repository, change it in PostgreSQL before continuing. The application reads the password from `DB_PASSWORD`; do not put the password in `application.properties`.
+
 ```powershell
 $secureDbPassword = Read-Host 'Database password' -AsSecureString
 $env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $secureDbPassword).Password
