@@ -11,6 +11,8 @@ import shutil
 import subprocess
 import threading
 import uuid
+import os
+import sys
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -22,6 +24,111 @@ PORT = 8765
 PROFILES = ("smoke", "load", "stress", "spike", "soak")
 jobs: dict[str, dict] = {}
 jobs_lock = threading.Lock()
+
+
+def plan_prompt(spec: dict, request: str, expected_users: str, sla: str, hardware: str) -> str:
+    schema = json_file(ROOT / "ai" / "schemas" / "test-plan.schema.json", {})
+    operations = []
+    for path, item in spec.get("paths", {}).items():
+        for method, operation in item.items():
+            if method.lower() == "get" and isinstance(operation, dict) and operation.get("operationId"):
+                operations.append({"operationId": operation["operationId"], "method": method.upper(), "path": path})
+    return "\n".join([
+        "You are a performance test engineer. Return only one JSON object, with no markdown or commentary.",
+        "Create exactly five profiles named smoke, load, stress, spike, and soak, matching the supplied JSON Schema.",
+        "Use only the read-only GET operations listed below. Each profile's percentages must total 100. Keep soak below 10 minutes.",
+        "Every stage, traffic item, and threshold needs a concise justification. Use realistic, conservative single-machine values.",
+        "The V0 renderer supports read-only operations only; never plan POST, PUT, PATCH, or DELETE traffic.",
+        "\nOPENAPI SPECIFICATION:\n" + json.dumps(spec, ensure_ascii=False, indent=2),
+        "\nREAD-ONLY OPERATIONS:\n" + json.dumps(operations, ensure_ascii=False, indent=2),
+        "\nUSER PERFORMANCE REQUEST:\n" + request.strip(),
+        "\nEXPECTED USERS / TRAFFIC:\n" + expected_users.strip(),
+        "\nSLA / LATENCY TARGETS:\n" + sla.strip(),
+        "\nHARDWARE / ENVIRONMENT LIMITS:\n" + hardware.strip(),
+        "\nOUTPUT JSON SCHEMA:\n" + json.dumps(schema, ensure_ascii=False, indent=2),
+    ])
+
+
+def generate_plan_worker(job_id: str, inputs: dict):
+    attempt_id = "plan_" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    attempt_dir = ROOT / "ai" / "output" / "plan_attempts" / attempt_id
+    try:
+        sys.path.insert(0, str(ROOT / "tools"))
+        from generate_with_llm import call_api, load_env
+        from validate_plan import validate_plan
+
+        load_env()
+        if not os.environ.get("GROQ_API_KEY"):
+            raise RuntimeError("GROQ_API_KEY is not configured. Add it to the local .env file and restart the dashboard.")
+        spec = json_file(ROOT / "openapi.json")
+        schema = json_file(ROOT / "ai" / "schemas" / "test-plan.schema.json")
+        if not spec or not schema:
+            raise RuntimeError("The project OpenAPI specification or plan schema could not be read.")
+        prompt = plan_prompt(spec, inputs["request"], inputs["expected_users"], inputs["sla"], inputs["hardware"])
+        attempt_dir.mkdir(parents=True, exist_ok=False)
+        (attempt_dir / "prompt.md").write_text(prompt, encoding="utf-8")
+        response, usage = call_api("groq", prompt, "openai/gpt-oss-120b", None)
+        (attempt_dir / "response_raw.txt").write_text(response, encoding="utf-8")
+        content = response.strip()
+        if content.startswith("```"):
+            content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.IGNORECASE)
+        plan = json.loads(content)
+        errors = validate_plan(plan, schema, spec)
+        read_ids = {op["operationId"] for path in spec.get("paths", {}).values() for method, op in path.items()
+                    if method.lower() == "get" and isinstance(op, dict) and op.get("operationId")}
+        for profile in plan.get("profiles", []) if isinstance(plan, dict) else []:
+            for item in profile.get("traffic_mix", []):
+                if item.get("operationId") not in read_ids:
+                    errors.append(f"{profile.get('name')}: {item.get('operationId')} is not a read-only GET operation")
+        (attempt_dir / "plan.json").write_text(json.dumps(plan, indent=2, ensure_ascii=False), encoding="utf-8")
+        validation = {"valid": not errors, "errors": errors, "model": "openai/gpt-oss-120b", "provider": "groq", **usage}
+        (attempt_dir / "validation.json").write_text(json.dumps(validation, indent=2, ensure_ascii=False), encoding="utf-8")
+        with jobs_lock:
+            jobs[job_id].update(status="complete" if not errors else "failed", exit_code=0 if not errors else 1,
+                                output="Plan generated and validated." if not errors else "Plan generated but validation failed.",
+                                result={"attempt_id": attempt_id, "validation": validation, "plan": plan})
+    except (SystemExit, Exception) as exc:
+        message = str(exc) or "The AI plan request failed."
+        if attempt_dir.exists():
+            validation = {"valid": False, "errors": [message[-3000:]], "provider": "groq", "model": "openai/gpt-oss-120b"}
+            (attempt_dir / "validation.json").write_text(json.dumps(validation, indent=2, ensure_ascii=False), encoding="utf-8")
+            result = {"attempt_id": attempt_id, "validation": validation, "plan": None}
+        else:
+            result = None
+        with jobs_lock:
+            jobs[job_id].update(status="failed", exit_code=1, output=message[-3000:], result=result)
+
+
+def activate_plan(attempt_id: str):
+    if not re.fullmatch(r"plan_\d{8}T\d{12}Z", attempt_id):
+        raise ValueError("Invalid plan attempt ID.")
+    attempt_dir = ROOT / "ai" / "output" / "plan_attempts" / attempt_id
+    plan_path = attempt_dir / "plan.json"
+    validation = json_file(attempt_dir / "validation.json", {})
+    if validation.get("valid") is not True or not plan_path.is_file():
+        raise ValueError("Only a successfully validated AI plan can be activated.")
+    current = ROOT / "ai" / "output" / "profiles_v1.json"
+    backup_dir = ROOT / "ai" / "output" / "plan_backups"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    if current.exists():
+        shutil.copy2(current, backup_dir / f"profiles_v1_{stamp}.json")
+    temp = current.with_suffix(".json.tmp")
+    shutil.copyfile(plan_path, temp)
+    temp.replace(current)
+    return {"active_plan": "ai/output/profiles_v1.json", "backup": str((backup_dir / f"profiles_v1_{stamp}.json").relative_to(ROOT)) if current.exists() else None}
+
+
+def render_active_plan():
+    python = shutil.which("python") or shutil.which("py")
+    if not python:
+        return {"ok": False, "output": "Python was not found on PATH."}
+    try:
+        result = subprocess.run([python, str(ROOT / "tools" / "generate_k6.py")], cwd=ROOT,
+                                capture_output=True, text=True, timeout=90, shell=False)
+        return {"ok": result.returncode == 0, "output": (result.stdout + result.stderr).strip()}
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"ok": False, "output": str(exc)}
 
 
 def json_file(path: Path, fallback=None):
@@ -180,6 +287,19 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(404)
         elif route == "/api/status":
             self.send_json(status_data())
+        elif route == "/api/spec-info":
+            spec = json_file(ROOT / "openapi.json", {})
+            operations = [{"method": method.upper(), "path": path, "operationId": op.get("operationId")}
+                          for path, item in spec.get("paths", {}).items()
+                          for method, op in item.items() if isinstance(op, dict) and op.get("operationId")]
+            self.send_json({"file": "openapi.json", "title": spec.get("info", {}).get("title", "Member Service API"),
+                            "version": spec.get("info", {}).get("version", ""), "operations": operations})
+        elif route == "/api/plan/current":
+            plan = json_file(ROOT / "ai" / "output" / "profiles_v1.json")
+            if plan is None:
+                self.send_json({"error": "No saved active plan."}, 404)
+            else:
+                self.send_json({"plan": plan, "source": "ai/output/profiles_v1.json"})
         elif route in ("/docs/status", "/docs/evaluation", "/docs/runbook"):
             docs = {
                 "/docs/status": ROOT / "PROJECT_STATUS_AND_COMPONENTS.md",
@@ -214,7 +334,7 @@ class Handler(BaseHTTPRequestHandler):
             return None
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if length < 0 or length > 16384:
+            if length < 0 or length > 65536:
                 raise ValueError("Request is too large.")
             return json.loads(self.rfile.read(length) or b"{}")
         except (ValueError, json.JSONDecodeError) as exc:
@@ -228,6 +348,28 @@ class Handler(BaseHTTPRequestHandler):
             return
         if route == "/api/validate":
             self.send_json(run_validation())
+        elif route == "/api/generate-plan":
+            fields = ("request", "expected_users", "sla", "hardware")
+            inputs = {key: str(data.get(key, "")).strip() for key in fields}
+            if not inputs["request"] or any(len(value) > 3000 for value in inputs.values()):
+                self.send_json({"error": "Enter a request and keep each input under 3,000 characters."}, 400)
+                return
+            if data.get("confirmed") is not True:
+                self.send_json({"error": "Confirm the Groq request before generating a plan."}, 400)
+                return
+            job_id = uuid.uuid4().hex[:12]
+            with jobs_lock:
+                jobs[job_id] = {"status": "running", "output": "Sending the confirmed request to Groq…\n"}
+            threading.Thread(target=generate_plan_worker, args=(job_id, inputs), daemon=True).start()
+            self.send_json({"job_id": job_id})
+        elif route == "/api/plan/activate":
+            try:
+                result = activate_plan(str(data.get("attempt_id", "")))
+                self.send_json({"ok": True, **result})
+            except (OSError, ValueError) as exc:
+                self.send_json({"error": str(exc)}, 400)
+        elif route == "/api/render":
+            self.send_json(render_active_plan())
         elif route == "/api/comparison":
             order = data.get("order")
             if order not in ("ai-first", "manual-first"):

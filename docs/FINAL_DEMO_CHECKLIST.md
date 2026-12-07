@@ -30,13 +30,13 @@ There are also invalid comparison attempts: one interrupted on 2026-12-01 and tw
    python .\ui\server.py
    ```
 
-3. Open `http://127.0.0.1:8765`. The French **Présentation** tab is the opening screen and uses saved artifacts, so it works while the API is off.
-4. Walk through the five steps on that page. Use its French talk track to introduce where AI proposes the plan and where direct LLM script generation is evaluated separately.
-5. Open **Profils de charge** to show profile justifications and the generated script preview.
-6. Return to **Vue d’ensemble** and click **Validate plan + scripts**. This performs plan validation and k6 inspection; it does not send performance traffic to the API.
-7. In **Évaluation**, show the successful recorded pairs and why no winner is claimed; failed/incomplete runs are marked separately.
+3. Open `http://127.0.0.1:8765`. The first tab **Créer un test** is the interactive demo workbench.
+4. Show the selected `openapi.json`, the editable natural-language request and environment/SLA fields. Load the saved plan first if you want to avoid a provider call.
+5. For a live AI step, confirm the Groq cost acknowledgement and click **Générer un plan avec Groq**. Inspect the returned JSON and validation status; activate only a valid plan.
+6. Click **Générer les scripts k6**. Open **Profils & scripts** to preview the rendered scripts, then use **Vue d’ensemble → Validate plan + scripts** for schema validation and `k6 inspect` (no API traffic).
+7. In **Résultats**, show the saved successful comparison pairs and explain why they do not establish a winner; failed/incomplete runs are marked separately.
 8. Only if the API preflight is healthy and you want a live test, tick the comparison confirmation and run one paced pair. The two scripts take about four minutes total and can receive hundreds of MB of response data.
-9. Present limitations: one API, local machine/database, small AI-generation sample, no controlled Docker resource limits, no CPU/memory telemetry, and preliminary comparisons.
+9. Explain limits: one API, local machine/database, small AI-generation sample, no controlled Docker resource limits, no CPU/memory telemetry, and preliminary comparisons.
 
 Avoid the optional Groq action during a graded demo unless you have confirmed the local `.env` is configured and accept that the provider request may incur cost. A saved candidate can be demonstrated without another LLM call.
 

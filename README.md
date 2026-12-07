@@ -23,7 +23,7 @@ Start the dashboard from the repository root:
 python .\ui\server.py
 ```
 
-Then open `http://127.0.0.1:8765`. It opens on a French professor-facing walkthrough of the objective, AI workflow, validation, evidence and limitations. The other tabs show saved workload profiles/scripts and the recorded comparison summaries. The interface binds to loopback only, so present it from this project machine; it can show saved artifacts while the API is off. Opening the page makes no provider request. The optional Groq generation action requires an explicit cost acknowledgement, uses the local `.env` key, and skips smoke execution. A live comparison requires the Member Service API and a separate confirmation.
+Then open `http://127.0.0.1:8765`. It is an interactive demo workbench: enter a performance request and environment facts, ask Groq for a plan, inspect its validation, activate it, and render k6 scripts. It can also load the saved plan without an AI call, preview scripts, validate them, and display recorded comparison results. The interface binds to loopback only, so run it on the demo computer. Plan/script generation and offline validation do not require the Member API; a live comparison does. Each Groq action requires an explicit acknowledgement and may incur cost.
 
 ## Prerequisites
 

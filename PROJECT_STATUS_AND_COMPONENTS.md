@@ -10,7 +10,7 @@ This document summarizes the project's objective, architecture, repository compo
 
 ## Local demonstration interface
 
-The optional localhost UI lives in `ui/`. Start it from the repository root with `python .\ui\server.py`, then open `http://127.0.0.1:8765`. It reads the saved profile plan and comparison summaries, previews deterministic generated scripts, links to the evaluation artifacts, and can run plan validation plus `k6 inspect`. Its optional Groq generation action requires an explicit cost acknowledgement and skips smoke execution. Its comparison action starts the existing paced AI/manual comparison only after a separate checkbox confirmation. The dashboard binds only to loopback. The interface has not yet been manually opened in a browser; the user should perform that visual and functional check.
+The localhost UI lives in `ui/`. Start it from the repository root with `python .\ui\server.py`, then open `http://127.0.0.1:8765`. Its first tab is an interactive workflow: enter a request and environment facts, send them with the project's OpenAPI file to Groq for a five-profile plan, validate the candidate, activate it, and render deterministic k6 scripts. It also loads the saved plan without a provider call, previews scripts, validates plan/scripts, and shows recorded comparison metrics. Groq requests require explicit acknowledgement; live comparisons require the API and a separate traffic confirmation. The UI binds only to loopback. The user should run the application and verify the demo flow locally; no UI or provider action has been run by the assistant.
 
 ---
 
