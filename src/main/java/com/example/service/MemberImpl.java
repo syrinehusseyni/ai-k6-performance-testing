@@ -1,6 +1,8 @@
 package com.example.service;
 
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import org.springframework.stereotype.Service;
 
@@ -64,6 +66,11 @@ public class MemberImpl implements IMemberService {
 		return memberRepository.findAll();
 	}
 
+        @Override
+        public Page<Member> findAll(Pageable pageable) {
+                return memberRepository.findAll(pageable);
+        }
+
 	@Override
 	public Member findByCin(String cin) {
 		return memberRepository.findByCin(cin);
@@ -111,3 +118,5 @@ public class MemberImpl implements IMemberService {
 		return etudiantRepository.findEtudiantsByEncadrantId(idens);
 	}
 }
+
+

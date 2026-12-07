@@ -1,0 +1,419 @@
+{\
+&#x20; "profiles": [\
+&#x20;   {\
+&#x20;     "name": "smoke",\
+&#x20;     "purpose": "Verify that all REST API endpoints are operational under minimal load and that the application returns correct HTTP responses before running larger tests.",\
+&#x20;     "stages": [\
+&#x20;       {\
+&#x20;         "duration": "30s",\
+&#x20;         "target": 1,\
+&#x20;         "justification": "One virtual user is sufficient to verify basic functionality without generating significant database load."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "30s",\
+&#x20;         "target": 3,\
+&#x20;         "justification": "Three virtual users provide a small concurrency check while keeping the test environment safe."\
+&#x20;       }\
+&#x20;     ],\
+&#x20;     "traffic_mix": [\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberById",\
+&#x20;         "percent": 25,\
+&#x20;         "justification": "Member lookup by ID is a common read operation."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberByCin",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "CIN lookup validates the search functionality."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberByEmail",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "Email lookup validates another frequently used search operation."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findEtudiantsByEncadrant",\
+&#x20;         "percent": 20,\
+&#x20;         "justification": "Retrieving students by supervisor is an important research-lab operation."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findMembers",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "Listing all members verifies the collection endpoint."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "addMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Student creation is tested occasionally using unique CIN and email values."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "addMember_1",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Teacher creation is tested with unique data to avoid database conflicts."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "updateMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Student updates receive a small share to verify modification functionality."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "updateMember_1",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Teacher updates are included to verify both member types."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "deleteMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Deletion is tested only on dedicated test records."\
+&#x20;       }\
+&#x20;     ],\
+&#x20;     "thresholds": {\
+&#x20;       "http_req_duration_p95_ms": 1000,\
+&#x20;       "http_req_failed_rate": 0.05,\
+&#x20;       "justification": "A 1000 ms p95 and 5% maximum error rate provide reasonable initial checks while allowing for application startup and database initialization."\
+&#x20;     }\
+&#x20;   },\
+&#x20;   {\
+&#x20;     "name": "load",\
+&#x20;     "purpose": "Evaluate API performance under normal expected research-lab traffic, with emphasis on read operations and moderate concurrent access.",\
+&#x20;     "stages": [\
+&#x20;       {\
+&#x20;         "duration": "1m",\
+&#x20;         "target": 10,\
+&#x20;         "justification": "Ten virtual users provide a gradual increase from the smoke test."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "3m",\
+&#x20;         "target": 25,\
+&#x20;         "justification": "Twenty-five concurrent users simulate moderate normal website activity."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "1m",\
+&#x20;         "target": 25,\
+&#x20;         "justification": "A stable period at 25 users allows measurement of sustained performance."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "1m",\
+&#x20;         "target": 0,\
+&#x20;         "justification": "Gradual ramp-down allows the system to recover after normal load."\
+&#x20;       }\
+&#x20;     ],\
+&#x20;     "traffic_mix": [\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberById",\
+&#x20;         "percent": 25,\
+&#x20;         "justification": "ID lookup represents a common read operation."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberByCin",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "CIN search represents regular member identification."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberByEmail",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "Email search represents another frequent lookup."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findEtudiantsByEncadrant",\
+&#x20;         "percent": 20,\
+&#x20;         "justification": "Supervisor-based student retrieval is relevant to daily lab activity."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findMembers",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "Listing members represents a significant read workload."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "addMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Student creation is occasional and uses unique test data."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "addMember_1",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Teacher creation represents occasional administrative activity."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "updateMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Student updates are infrequent administrative operations."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "updateMember_1",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Teacher updates are included at a low frequency."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "deleteMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Deletion is rare and restricted to dedicated test records."\
+&#x20;       }\
+&#x20;     ],\
+&#x20;     "thresholds": {\
+&#x20;       "http_req_duration_p95_ms": 500,\
+&#x20;       "http_req_failed_rate": 0.01,\
+&#x20;       "justification": "A 500 ms p95 target provides a reasonable responsiveness objective under normal load, while a 1% maximum error rate ensures reliable API behavior."\
+&#x20;     }\
+&#x20;   },\
+&#x20;   {\
+&#x20;     "name": "stress",\
+&#x20;     "purpose": "Identify the API's performance limits and determine how increasing concurrency affects latency, errors, and database responsiveness.",\
+&#x20;     "stages": [\
+&#x20;       {\
+&#x20;         "duration": "1m",\
+&#x20;         "target": 25,\
+&#x20;         "justification": "Twenty-five users establish a reference load before increasing pressure."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "2m",\
+&#x20;         "target": 50,\
+&#x20;         "justification": "Fifty users increase concurrency beyond the expected normal workload."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "2m",\
+&#x20;         "target": 100,\
+&#x20;         "justification": "One hundred users apply substantial pressure to the single-machine environment."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "2m",\
+&#x20;         "target": 150,\
+&#x20;         "justification": "One hundred and fifty users help expose saturation and resource limitations."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "1m",\
+&#x20;         "target": 0,\
+&#x20;         "justification": "Ramp-down provides an opportunity to observe system recovery after heavy load."\
+&#x20;       }\
+&#x20;     ],\
+&#x20;     "traffic_mix": [\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberById",\
+&#x20;         "percent": 25,\
+&#x20;         "justification": "ID lookup remains a major source of read traffic."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberByCin",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "CIN search increases pressure on database lookup operations."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberByEmail",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "Email search contributes additional concurrent database queries."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findEtudiantsByEncadrant",\
+&#x20;         "percent": 20,\
+&#x20;         "justification": "Supervisor-based retrieval tests relational query performance."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findMembers",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "Listing members tests the API under concurrent collection retrieval."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "addMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Student creation introduces occasional write operations."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "addMember_1",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Teacher creation contributes additional write pressure."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "updateMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Student updates test concurrent database modifications."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "updateMember_1",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Teacher updates test modification performance for the second entity type."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "deleteMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Deletion adds occasional database write pressure using isolated test records."\
+&#x20;       }\
+&#x20;     ],\
+&#x20;     "thresholds": {\
+&#x20;       "http_req_duration_p95_ms": 1500,\
+&#x20;       "http_req_failed_rate": 0.10,\
+&#x20;       "justification": "A 1500 ms p95 and 10% maximum error rate allow controlled degradation during stress testing while identifying unacceptable saturation."\
+&#x20;     }\
+&#x20;   },\
+&#x20;   {\
+&#x20;     "name": "spike",\
+&#x20;     "purpose": "Evaluate how the REST API reacts to sudden traffic increases and whether it can recover when traffic returns to normal levels.",\
+&#x20;     "stages": [\
+&#x20;       {\
+&#x20;         "duration": "1m",\
+&#x20;         "target": 10,\
+&#x20;         "justification": "Ten users establish the normal baseline before the sudden increase."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "30s",\
+&#x20;         "target": 100,\
+&#x20;         "justification": "One hundred users create a sudden traffic spike to test rapid resource demand."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "1m",\
+&#x20;         "target": 100,\
+&#x20;         "justification": "Maintaining the spike briefly reveals whether the application can sustain sudden pressure."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "30s",\
+&#x20;         "target": 10,\
+&#x20;         "justification": "A rapid reduction checks how quickly the system returns to its baseline."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "1m",\
+&#x20;         "target": 10,\
+&#x20;         "justification": "Maintaining baseline traffic allows observation of post-spike recovery."\
+&#x20;       }\
+&#x20;     ],\
+&#x20;     "traffic_mix": [\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberById",\
+&#x20;         "percent": 25,\
+&#x20;         "justification": "ID lookup represents common traffic during sudden increases."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberByCin",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "CIN search contributes to the spike's database read workload."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberByEmail",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "Email search represents additional concurrent lookup requests."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findEtudiantsByEncadrant",\
+&#x20;         "percent": 20,\
+&#x20;         "justification": "Supervisor queries test relational reads during traffic bursts."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findMembers",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "Member listing contributes collection retrieval traffic."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "addMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Student creation remains an occasional write operation."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "addMember_1",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Teacher creation introduces limited write activity."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "updateMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Student updates represent infrequent administrative activity."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "updateMember_1",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Teacher updates represent additional occasional writes."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "deleteMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Deletion remains limited to dedicated test records."\
+&#x20;       }\
+&#x20;     ],\
+&#x20;     "thresholds": {\
+&#x20;       "http_req_duration_p95_ms": 1000,\
+&#x20;       "http_req_failed_rate": 0.05,\
+&#x20;       "justification": "A 1000 ms p95 and 5% maximum error rate evaluate whether the API handles sudden traffic bursts without excessive degradation."\
+&#x20;     }\
+&#x20;   },\
+&#x20;   {\
+&#x20;     "name": "soak",\
+&#x20;     "purpose": "Evaluate API stability under sustained moderate traffic and detect possible memory leaks, resource exhaustion, or progressive performance degradation.",\
+&#x20;     "stages": [\
+&#x20;       {\
+&#x20;         "duration": "1m",\
+&#x20;         "target": 10,\
+&#x20;         "justification": "Ten users provide a gradual transition from idle conditions."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "6m",\
+&#x20;         "target": 20,\
+&#x20;         "justification": "Twenty concurrent users maintain a moderate workload long enough to observe resource stability."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "1m",\
+&#x20;         "target": 20,\
+&#x20;         "justification": "An additional stable period allows final comparison of latency and error behavior."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "duration": "1m",\
+&#x20;         "target": 0,\
+&#x20;         "justification": "Ramp-down allows observation of resource recovery after sustained activity."\
+&#x20;       }\
+&#x20;     ],\
+&#x20;     "traffic_mix": [\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberById",\
+&#x20;         "percent": 25,\
+&#x20;         "justification": "ID lookup represents frequent sustained read traffic."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberByCin",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "CIN searches maintain realistic database lookup activity."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findOneMemberByEmail",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "Email searches contribute sustained read operations."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findEtudiantsByEncadrant",\
+&#x20;         "percent": 20,\
+&#x20;         "justification": "Supervisor-based queries exercise relational retrieval over time."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "findMembers",\
+&#x20;         "percent": 15,\
+&#x20;         "justification": "Member listing maintains collection retrieval activity."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "addMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Student creation introduces occasional writes using unique test data."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "addMember_1",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Teacher creation contributes limited sustained write activity."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "updateMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Student updates simulate occasional administrative modifications."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "updateMember_1",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Teacher updates maintain coverage of both entity types."\
+&#x20;       },\
+&#x20;       {\
+&#x20;         "operationId": "deleteMember",\
+&#x20;         "percent": 2,\
+&#x20;         "justification": "Deletion remains occasional and uses dedicated test records."\
+&#x20;       }\
+&#x20;     ],\
+&#x20;     "thresholds": {\
+&#x20;       "http_req_duration_p95_ms": 600,\
+&#x20;       "http_req_failed_rate": 0.02,\
+&#x20;       "justification": "A 600 ms p95 and 2% maximum error rate verify that sustained moderate traffic does not progressively degrade API responsiveness or reliability."\
+&#x20;     }\
+&#x20;   }\
+&#x20; ]\
+}

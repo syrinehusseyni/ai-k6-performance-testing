@@ -1,0 +1,57 @@
+{
+  "validation_id": "phase4_repair_fixture_validation_20261201T203636267853Z",
+  "timestamp_utc": "2026-12-01T20:36:36+00:00",
+  "source_run_id": "phase4_repair_fixture",
+  "profile": "smoke",
+  "source_script": "ai\\fixtures\\repair_demo\\script.js",
+  "source_sha256": "19090c34b7883b8c21b8687b9e44ac9ba747c8b17d4cd6227c72683fb15f4cdc",
+  "validation": {
+    "valid": false,
+    "static_valid": false,
+    "failures": [
+      "smoke",
+      "paths_valid"
+    ],
+    "requirements": {
+      "k6_inspect": true,
+      "smoke": false,
+      "read_only": true,
+      "paths_valid": false,
+      "stages_match_plan": true,
+      "thresholds_match_plan": true,
+      "has_checks": true,
+      "all_operations_covered": true
+    },
+    "policy": {
+      "has_base_url_env": true,
+      "has_default_function": true,
+      "has_checks": true,
+      "uses_ramping_vus": true,
+      "read_only": true,
+      "stages_match_plan": true,
+      "stages_missing": [],
+      "thresholds_match_plan": true,
+      "invalid_paths": [
+        "/,",
+        "/__phase4_invalid_fixture__"
+      ],
+      "paths_valid": false,
+      "operation_coverage": 1.0,
+      "operations_missing": []
+    },
+    "k6_inspect_log": "\n          \"duration\": \"30s\",\n          \"target\": 3\n        }\n      ],\n      \"gracefulRampDown\": \"10s\"\n    }\n  },\n  \"executionSegment\": null,\n  \"executionSegmentSequence\": null,\n  \"noSetup\": null,\n  \"setupTimeout\": null,\n  \"noTeardown\": null,\n  \"teardownTimeout\": null,\n  \"handleSummaryTimeout\": null,\n  \"rps\": null,\n  \"dns\": {\n    \"ttl\": null,\n    \"select\": null,\n    \"policy\": null\n  },\n  \"maxRedirects\": null,\n  \"userAgent\": null,\n  \"batch\": null,\n  \"batchPerHost\": null,\n  \"httpDebug\": null,\n  \"insecureSkipTLSVerify\": null,\n  \"tlsCipherSuites\": null,\n  \"tlsVersion\": null,\n  \"tlsAuth\": null,\n  \"tlsAIAFetch\": null,\n  \"throw\": null,\n  \"thresholds\": {\n    \"checks\": [\n      \"rate\\u003e0.99\"\n    ],\n    \"http_req_duration\": [\n      \"p(95)\\u003c1000\"\n    ],\n    \"http_req_failed\": [\n      \"rate\\u003c0.05\"\n    ]\n  },\n  \"blacklistIPs\": null,\n  \"blockHostnames\": null,\n  \"hosts\": null,\n  \"noConnectionReuse\": null,\n  \"noVUConnectionReuse\": null,\n  \"minIterationDuration\": null,\n  \"ext\": null,\n  \"summaryTrendStats\": null,\n  \"summaryTimeUnit\": null,\n  \"systemTags\": null,\n  \"tags\": null,\n  \"metricSamplesBufferSize\": null,\n  \"noCookiesReset\": null,\n  \"discardResponseBodies\": null,\n  \"features\": null\n}",
+    "smoke_validation": {
+      "seconds": 20,
+      "stages_replaced_for_validation": true,
+      "requests": 7214,
+      "check_pass_rate": 0.0,
+      "failed_requests": 7214,
+      "exit_code": 99,
+      "threshold_failures": [
+        "time=\"2026-12-01T21:36:35+01:00\" level=error msg=\"thresholds on metrics 'checks, http_req_failed' have been crossed\""
+      ],
+      "script_errors": [],
+      "log_tail": "ms p(95)=3.34ms\n    iterations...........: 7214    450.818665/s\n    vus..................: 1       min=0            max=1\n    vus_max..............: 1       min=1            max=1\n\n    NETWORK\n    data_received........: 28 MB   1.8 MB/s\n    data_sent............: 693 kB  43 kB/s\n\n\n\ntime=\"2026-12-01T21:36:35+01:00\" level=error msg=\"thresholds on metrics 'checks, http_req_failed' have been crossed\"\n"
+    }
+  }
+}

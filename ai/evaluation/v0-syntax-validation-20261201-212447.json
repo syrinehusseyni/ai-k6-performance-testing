@@ -1,0 +1,36 @@
+﻿{
+    "run_id":  "20261201-212447",
+    "metric":  "first_attempt_syntax_pass_rate",
+    "numerator":  5,
+    "denominator":  5,
+    "percent":  100,
+    "method":  "Generated each profile once from the saved plan, then ran k6 inspect before any repair.",
+    "note":  "Syntax/initialization validity only; this does not prove the API is reachable or that HTTP checks pass.",
+    "profiles":  [
+                     {
+                         "profile":  "load",
+                         "check":  "k6 inspect",
+                         "passed":  true
+                     },
+                     {
+                         "profile":  "smoke",
+                         "check":  "k6 inspect",
+                         "passed":  true
+                     },
+                     {
+                         "profile":  "soak",
+                         "check":  "k6 inspect",
+                         "passed":  true
+                     },
+                     {
+                         "profile":  "spike",
+                         "check":  "k6 inspect",
+                         "passed":  true
+                     },
+                     {
+                         "profile":  "stress",
+                         "check":  "k6 inspect",
+                         "passed":  true
+                     }
+                 ]
+}

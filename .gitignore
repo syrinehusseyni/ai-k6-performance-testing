@@ -34,4 +34,8 @@ build/
 
 .github/modernize/
 results/raw/
+results/*/*-raw.json
 .env
+*.bak
+__pycache__/
+*.py[cod]

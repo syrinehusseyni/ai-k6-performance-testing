@@ -1,0 +1,49 @@
+{
+  "repair_id": "phase4_repair_fixture_repair_2",
+  "original_run_id": "phase4_repair_fixture",
+  "attempt_number": 2,
+  "max_attempts": 2,
+  "timestamp_utc": "2026-12-01T21:02:15+00:00",
+  "profile": "smoke",
+  "source_dir": "ai\\output\\repair_attempts\\phase4_repair_fixture_repair_1",
+  "source_script": "ai\\output\\repair_attempts\\phase4_repair_fixture_repair_1\\script.js",
+  "source_sha256": "b58e07d1b7ddeab67f77c7e93618be80ed8dd502493e9e6d8f3b05f704bbbf25",
+  "prompt_sha256": "cc215f6bde6b06df2a0a859091620971c5bc45eeeeb8cf5a4fc073246d975f96",
+  "validation": {
+    "valid": false,
+    "static_valid": false,
+    "failures": [
+      "smoke",
+      "one_request_per_iteration"
+    ],
+    "requirements": {
+      "k6_inspect": true,
+      "smoke": false,
+      "read_only": true,
+      "paths_valid": true,
+      "stages_match_plan": true,
+      "thresholds_match_plan": true,
+      "has_checks": true,
+      "one_request_per_iteration": false,
+      "all_operations_covered": true
+    },
+    "policy": {
+      "has_base_url_env": true,
+      "has_default_function": true,
+      "has_checks": true,
+      "uses_ramping_vus": true,
+      "read_only": true,
+      "one_request_per_iteration": false,
+      "stages_match_plan": true,
+      "stages_missing": [],
+      "thresholds_match_plan": true,
+      "invalid_paths": [],
+      "paths_valid": true,
+      "operation_coverage": 1.0,
+      "operations_missing": []
+    },
+    "k6_inspect_log": "\n          \"duration\": \"30s\",\n          \"target\": 3\n        }\n      ],\n      \"gracefulRampDown\": \"10s\"\n    }\n  },\n  \"executionSegment\": null,\n  \"executionSegmentSequence\": null,\n  \"noSetup\": null,\n  \"setupTimeout\": null,\n  \"noTeardown\": null,\n  \"teardownTimeout\": null,\n  \"handleSummaryTimeout\": null,\n  \"rps\": null,\n  \"dns\": {\n    \"ttl\": null,\n    \"select\": null,\n    \"policy\": null\n  },\n  \"maxRedirects\": null,\n  \"userAgent\": null,\n  \"batch\": null,\n  \"batchPerHost\": null,\n  \"httpDebug\": null,\n  \"insecureSkipTLSVerify\": null,\n  \"tlsCipherSuites\": null,\n  \"tlsVersion\": null,\n  \"tlsAuth\": null,\n  \"tlsAIAFetch\": null,\n  \"throw\": null,\n  \"thresholds\": {\n    \"checks\": [\n      \"rate\\u003e0.99\"\n    ],\n    \"http_req_duration\": [\n      \"p(95)\\u003c1000\"\n    ],\n    \"http_req_failed\": [\n      \"rate\\u003c0.05\"\n    ]\n  },\n  \"blacklistIPs\": null,\n  \"blockHostnames\": null,\n  \"hosts\": null,\n  \"noConnectionReuse\": null,\n  \"noVUConnectionReuse\": null,\n  \"minIterationDuration\": null,\n  \"ext\": null,\n  \"summaryTrendStats\": null,\n  \"summaryTimeUnit\": null,\n  \"systemTags\": null,\n  \"tags\": null,\n  \"metricSamplesBufferSize\": null,\n  \"noCookiesReset\": null,\n  \"discardResponseBodies\": null,\n  \"features\": null\n}",
+    "smoke_validation": "skipped"
+  },
+  "status": "awaiting_repair_response"
+}

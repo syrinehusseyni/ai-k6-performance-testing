@@ -1,6 +1,8 @@
 package com.example.service;
 
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import com.example.entities.EnseignantChercheur;
 import com.example.entities.Etudiant;
@@ -17,6 +19,8 @@ public interface IMemberService {
 	public Member findMember(Long id);
 
 	public List<Member> findAll();
+
+        public Page<Member> findAll(Pageable pageable);
 
 	// Filtrage par propriété
 	public Member findByCin(String cin);

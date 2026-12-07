@@ -1,0 +1,6 @@
+{
+  "run_id": "phase4_repair_fixture",
+  "profile": "smoke",
+  "mode": "fixture",
+  "description": "Synthetic invalid candidate used only to exercise the bounded repair workflow; not an AI generation result."
+}

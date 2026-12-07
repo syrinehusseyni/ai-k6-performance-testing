@@ -1,0 +1,176 @@
+{
+    "config": {
+        "duration": 120.7012883,
+        "execution": "local",
+        "script": "// Evaluation copy of the hand-written comparator.\n// It matches ai-load-paced.js in workload, stages, pacing, checks, and thresholds.\n// This short, paced profile is for a safer comparison run; it does not\n// replace or modify k6/baseline/load.js.\nimport http from 'k6/http';\nimport { check, sleep } from 'k6';\n\nexport const options = {\n  scenarios: {\n    load: {\n      executor: 'ramping-vus',\n      startVUs: 0,\n      stages: [\n        { duration: '30s', target: 2 },\n        { duration: '30s', target: 5 },\n        { duration: '30s', target: 5 },\n        { duration: '30s', target: 0 },\n      ],\n      gracefulRampDown: '10s',\n    },\n  },\n  thresholds: {\n    http_req_duration: ['p(95)<500'],\n    http_req_failed: ['rate<0.01'],\n    checks: ['rate>0.99'],\n  },\n};\n\nconst baseUrl = (__ENV.BASE_URL || 'http://localhost:8000').replace(/\\/$/, '');\nconst operations = [\n  { operationId: 'findOneMemberById', weight: 27.78, path: '/members/1' },\n  { operationId: 'findOneMemberByCin', weight: 16.67, path: '/members/search/cin?cin=E0000000' },\n  { operationId: 'findOneMemberByEmail', weight: 16.67, path: '/members/search/email?email=ens0%40lab.tn' },\n  { operationId: 'findEtudiantsByEncadrant', weight: 22.22, path: '/members/enseignant/1/etudiants' },\n  { operationId: 'findMembers', weight: 16.67, path: '/members' },\n];\n\nfunction chooseOperation() {\n  const draw = Math.random() * 100;\n  let cumulative = 0;\n  for (const operation of operations) {\n    cumulative += operation.weight;\n    if (draw < cumulative) return operation;\n  }\n  return operations[operations.length - 1];\n}\n\nexport default function () {\n  const operation = chooseOperation();\n  const response = http.get(`${baseUrl}${operation.path}`, {\n    tags: { operation: operation.operationId },\n  });\n  check(response, {\n    [`${operation.operationId} returns HTTP 200 with a body`]:\n      (res) => res.status === 200 && res.body !== null && res.body.length > 0,\n  });\n  sleep(1);\n}\n"
+    },
+    "metadata": {
+        "generated_at": "2026-12-01T22:37:50.477897+01:00",
+        "k6_version": "2.3.0"
+    },
+    "results": {
+        "checks": {
+            "metrics": [
+                {
+                    "contains": "default",
+                    "name": "checks_total",
+                    "type": "counter",
+                    "values": {
+                        "count": 342
+                    }
+                },
+                {
+                    "contains": "default",
+                    "name": "checks_failed",
+                    "type": "rate",
+                    "values": {
+                        "matches": 0,
+                        "rate": 0,
+                        "total": 342
+                    }
+                },
+                {
+                    "contains": "default",
+                    "name": "checks_succeeded",
+                    "type": "rate",
+                    "values": {
+                        "matches": 342,
+                        "rate": 1,
+                        "total": 342
+                    }
+                }
+            ],
+            "results": [
+                {
+                    "fails": 0,
+                    "name": "findOneMemberById returns HTTP 200 with a body",
+                    "passes": 100
+                },
+                {
+                    "fails": 0,
+                    "name": "findEtudiantsByEncadrant returns HTTP 200 with a body",
+                    "passes": 76
+                },
+                {
+                    "fails": 0,
+                    "name": "findMembers returns HTTP 200 with a body",
+                    "passes": 58
+                },
+                {
+                    "fails": 0,
+                    "name": "findOneMemberByCin returns HTTP 200 with a body",
+                    "passes": 57
+                },
+                {
+                    "fails": 0,
+                    "name": "findOneMemberByEmail returns HTTP 200 with a body",
+                    "passes": 51
+                }
+            ]
+        },
+        "metrics": [
+            {
+                "contains": "default",
+                "name": "http_reqs",
+                "type": "counter",
+                "values": {
+                    "count": 342
+                }
+            },
+            {
+                "contains": "time",
+                "name": "http_req_duration{expected_response:true}",
+                "type": "trend",
+                "values": {
+                    "avg": 16.927886549707598,
+                    "max": 122.3514,
+                    "med": 2.76945,
+                    "min": 1.1304,
+                    "p90": 81.74911000000004,
+                    "p95": 92.34388999999999
+                }
+            },
+            {
+                "contains": "time",
+                "name": "http_req_duration",
+                "type": "trend",
+                "values": {
+                    "avg": 16.927886549707598,
+                    "max": 122.3514,
+                    "med": 2.76945,
+                    "min": 1.1304,
+                    "p90": 81.74911000000004,
+                    "p95": 92.34388999999999
+                }
+            },
+            {
+                "contains": "default",
+                "name": "http_req_failed",
+                "type": "rate",
+                "values": {
+                    "matches": 0,
+                    "rate": 0,
+                    "total": 342
+                }
+            },
+            {
+                "contains": "default",
+                "name": "vus",
+                "type": "gauge",
+                "values": {
+                    "max": 5,
+                    "min": 0,
+                    "value": 1
+                }
+            },
+            {
+                "contains": "default",
+                "name": "iterations",
+                "type": "counter",
+                "values": {
+                    "count": 342
+                }
+            },
+            {
+                "contains": "default",
+                "name": "vus_max",
+                "type": "gauge",
+                "values": {
+                    "max": 5,
+                    "min": 5,
+                    "value": 5
+                }
+            },
+            {
+                "contains": "time",
+                "name": "iteration_duration",
+                "type": "trend",
+                "values": {
+                    "avg": 1018.0475374269007,
+                    "max": 1124.2565,
+                    "med": 1003.56545,
+                    "min": 1001.658,
+                    "p90": 1083.22446,
+                    "p95": 1094.602205
+                }
+            },
+            {
+                "contains": "data",
+                "name": "data_received",
+                "type": "counter",
+                "values": {
+                    "count": 142510829
+                }
+            },
+            {
+                "contains": "data",
+                "name": "data_sent",
+                "type": "counter",
+                "values": {
+                    "count": 31333
+                }
+            }
+        ]
+    },
+    "version": "1.0.0"
+}

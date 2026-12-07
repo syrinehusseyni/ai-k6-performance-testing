@@ -1,0 +1,53 @@
+{
+  "run_id": "stress_zero_shot_01",
+  "timestamp_utc": "2026-11-15T18:11:35+00:00",
+  "profile": "stress",
+  "strategy": "zero_shot",
+  "mode": "api",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "temperature": null,
+  "think_time_s": 0,
+  "prompt_sha256": "2512b5f048d5d0da4f48aad650a70fc756916f994f17063ce74ec92c0f95a0ff",
+  "response_sha256": "e1503fbae326dbd1678137ed55c5436c1fc7187382146a616cb6a45ef655fd98",
+  "input_tokens": 910,
+  "output_tokens": 1468,
+  "latency_s": 3.73,
+  "plan_file": "ai\\output\\profiles_v1.json",
+  "human_edited": null,
+  "repair_attempts": 0,
+  "code_extracted": true,
+  "script_sha256": "ad9d0b1f75297dc42d180bb50db89f1a4a3188713c664be47dbab3968d8b53ec",
+  "candidate": "k6\\ai-generated\\stress_zero_shot_01.js",
+  "policy": {
+    "has_base_url_env": true,
+    "has_default_function": true,
+    "has_checks": true,
+    "uses_ramping_vus": true,
+    "read_only": true,
+    "stages_match_plan": true,
+    "stages_missing": [],
+    "thresholds_match_plan": true,
+    "invalid_paths": [
+      "/members/enseignant/${encodeURIComponent(testValues.supervisorId"
+    ],
+    "paths_valid": false,
+    "operation_coverage": 0.8,
+    "operations_missing": [
+      "findEtudiantsByEncadrant"
+    ]
+  },
+  "k6_inspect_ok": true,
+  "k6_inspect_log": "\n          \"duration\": \"1m0s\",\n          \"target\": 0\n        }\n      ],\n      \"gracefulRampDown\": \"10s\"\n    }\n  },\n  \"executionSegment\": null,\n  \"executionSegmentSequence\": null,\n  \"noSetup\": null,\n  \"setupTimeout\": null,\n  \"noTeardown\": null,\n  \"teardownTimeout\": null,\n  \"handleSummaryTimeout\": null,\n  \"rps\": null,\n  \"dns\": {\n    \"ttl\": null,\n    \"select\": null,\n    \"policy\": null\n  },\n  \"maxRedirects\": null,\n  \"userAgent\": null,\n  \"batch\": null,\n  \"batchPerHost\": null,\n  \"httpDebug\": null,\n  \"insecureSkipTLSVerify\": null,\n  \"tlsCipherSuites\": null,\n  \"tlsVersion\": null,\n  \"tlsAuth\": null,\n  \"tlsAIAFetch\": null,\n  \"throw\": null,\n  \"thresholds\": {\n    \"checks\": [\n      \"rate\\u003e0.99\"\n    ],\n    \"http_req_duration\": [\n      \"p(95)\\u003c1500\"\n    ],\n    \"http_req_failed\": [\n      \"rate\\u003c0.1\"\n    ]\n  },\n  \"blacklistIPs\": null,\n  \"blockHostnames\": null,\n  \"hosts\": null,\n  \"noConnectionReuse\": null,\n  \"noVUConnectionReuse\": null,\n  \"minIterationDuration\": null,\n  \"ext\": null,\n  \"summaryTrendStats\": null,\n  \"summaryTimeUnit\": null,\n  \"systemTags\": null,\n  \"tags\": null,\n  \"metricSamplesBufferSize\": null,\n  \"noCookiesReset\": null,\n  \"discardResponseBodies\": null,\n  \"features\": null\n}",
+  "smoke_validation_ok": true,
+  "smoke_validation": {
+    "seconds": 20,
+    "stages_replaced_for_validation": true,
+    "requests": 1271,
+    "check_pass_rate": 1.0,
+    "failed_requests": 0,
+    "script_errors": [],
+    "log_tail": "n_duration.............: avg=11.81ms min=0s med=1.48ms max=94.21ms p(90)=64.71ms p(95)=65.67ms\n    iterations.....................: 1271   79.282678/s\n    vus............................: 1      min=0         max=1\n    vus_max........................: 1      min=1         max=1\n\n    NETWORK\n    data_received..................: 509 MB 32 MB/s\n    data_sent......................: 117 kB 7.3 kB/s\n\n\n\n"
+  },
+  "first_try_valid": false
+}

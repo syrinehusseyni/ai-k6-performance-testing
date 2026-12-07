@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Project 10 · Performance Lab</title>
+  <style>
+    :root{--bg:#FFFFFF;--soft:#F5F7FB;--line:#E3E8F0;--ink:#1B2433;--muted:#5F6B7F;--brand:#3A6FE0;--brand-d:#2D5AC0;--tint:#E9F0FD;--ok:#17803D;--ok-tint:#E3F4E9;--bad:#C53030;--warn:#FFF4D6;--warn-line:#E8B93A}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+    button,select{font:inherit;color:inherit}
+    a{color:var(--brand);text-underline-offset:3px}
+    a:hover{color:var(--brand-d)}
+    code{background:var(--soft);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font:13px Consolas,"Courier New",monospace}
+    :focus-visible{outline:3px solid #9DBBF5;outline-offset:2px}
+    .wrap{width:min(1100px,calc(100% - 40px));margin:auto}
+
+    .top{padding:28px 0 22px}
+    .toprow{display:flex;justify-content:space-between;gap:16px;align-items:center}
+    .eyebrow{font-size:15px;color:var(--muted);margin:0}
+    h1{font-size:clamp(30px,4.5vw,42px);line-height:1.1;margin:4px 0 6px;font-weight:700;letter-spacing:-.02em}
+    h2{font-size:22px;line-height:1.25;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+    h3{font-size:17px;margin:0 0 6px;font-weight:650}
+    .sub,.muted{color:var(--muted)}
+    .sub{margin:0;font-size:17px}
+    .live{display:inline-flex;align-items:center;gap:8px;background:var(--ok-tint);color:var(--ok);font-size:14px;font-weight:600;padding:7px 14px;border-radius:999px;white-space:nowrap}
+    .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+
+    .nav{display:inline-flex;gap:4px;padding:4px;background:var(--soft);border-radius:999px;margin:4px 0 8px;max-width:100%;overflow-x:auto}
+    .nav button{background:none;border:0;padding:8px 18px;border-radius:999px;cursor:pointer;color:var(--muted);white-space:nowrap}
+    .nav button:hover{color:var(--ink)}
+    .nav button.active{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(27,36,51,.12)}
+
+    .btn{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 20px;border-radius:999px;cursor:pointer;font-weight:600}
+    .btn:hover{border-color:var(--brand);color:var(--brand)}
+    .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+    .btn.primary:hover{background:var(--brand-d);border-color:var(--brand-d);color:#fff}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .btn:disabled:hover{border-color:var(--line);color:var(--ink)}
+    .btn.primary:disabled:hover{background:var(--brand);border-color:var(--brand);color:#fff}
+
+    main{padding-bottom:64px}
+    .view{display:none}.view.active{display:block}
+    .grid{display:grid;gap:18px}
+    .stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0 28px}
+    .cols{grid-template-columns:1.1fr .9fr}
+    .profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}
+    .stat{background:var(--soft);border-color:transparent;padding:18px 20px}
+    .stat strong{display:block;font-size:26px;line-height:1.25;margin:4px 0 2px;font-weight:700;letter-spacing:-.01em}
+    .stat span{color:var(--muted);font-size:14px}
+
+    .tag{display:block;font-size:14px;color:var(--muted);font-weight:400;margin:0 0 2px}
+    .section-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin:36px 0 14px}
+    .section-head h2{margin:0}
+
+    .profile h3{display:flex;justify-content:space-between;align-items:center;text-transform:capitalize;font-size:19px;font-weight:700}
+    .profile h3 .tag{display:inline-block;margin:0;background:var(--tint);color:var(--brand-d);font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;text-transform:none}
+    .profile p{color:var(--muted);margin:6px 0 12px}
+    .profile ul{padding-left:18px;margin:6px 0 14px;font-size:14px}
+    .profile li{margin-bottom:5px}
+    .profile li .muted{display:block}
+    .profile b.small{color:var(--ink);font-weight:650}
+    .pill{display:inline-block;background:var(--tint);color:var(--brand-d);border-radius:999px;padding:2px 11px;font-size:13px;font-weight:500;margin:4px 6px 2px 0}
+
+    .scriptbox,pre{white-space:pre-wrap;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--ink);max-height:480px;font:13px/1.6 Consolas,"Courier New",monospace;margin:10px 0}
+    .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
+    .select{background:var(--bg);border:1.5px solid var(--line);color:var(--ink);padding:9px 14px;border-radius:999px}
+    .notice{background:var(--warn);border-radius:12px;border:1px solid var(--warn-line);padding:12px 16px;color:var(--ink);margin:14px 0;font-size:14px}
+    .good{color:var(--ok);font-weight:600}
+    .bad{color:var(--bad);font-weight:600}
+    .checkline{display:flex;gap:12px;align-items:flex-start;font-size:14px;margin:14px 0}
+    .checkline input{margin-top:4px;accent-color:var(--brand);width:18px;height:18px;flex:none}
+
+    .tablewrap{overflow:auto;margin-top:10px}
+    table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+    th,td{text-align:left;padding:11px 14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+    th{background:var(--soft);color:var(--muted);font-weight:600}
+    th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+    th{border-bottom:0}
+    tbody tr:last-child td{border-bottom:0}
+    .empty{color:var(--muted);padding:18px 0}
+    .foot{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding:20px 0;margin-top:40px}
+    .links{display:flex;gap:20px;flex-wrap:wrap;margin:12px 0}
+    .small{font-size:13px;color:var(--muted)}
+
+    @media(max-width:780px){
+      .stats{grid-template-columns:repeat(2,1fr)}
+      .cols,.profile-grid{grid-template-columns:1fr}
+      .toprow{align-items:flex-start;flex-direction:column}
+    }
+  </style>
+</head>
+<body><header class="top"><div class="wrap"><div class="toprow"><div><p class="eyebrow">Project 10 local demo</p><h1>Performance Lab</h1><p class="sub">AI-assisted k6 workloads for the Member Service API</p></div><div class="live">Running locally</div></div></div></header>
+<div class="wrap"><nav class="nav"><button class="active" data-tab="overview">Overview</button><button data-tab="profiles">Workload profiles</button><button data-tab="evaluation">Evaluation</button></nav>
+<main>
+<section class="view active" id="overview"><div class="grid stats"><article class="card stat"><span>System under test</span><strong>Member API</strong><span>Spring Boot on localhost:8000</span></article><article class="card stat"><span>Saved workload profiles</span><strong id="profile-count">—</strong><span>Smoke through soak</span></article><article class="card stat"><span>Comparison pairs</span><strong id="pair-count">—</strong><span>AI script vs manual baseline</span></article><article class="card stat"><span>Dashboard mode</span><strong>Local</strong><span>No cloud or LLM call on page load</span></article></div>
+<div class="grid cols"><article class="card"><h2>From API spec to measured workload</h2><p class="muted">A saved performance plan defines user profiles, traffic mix, stages and thresholds. The plan is checked, rendered as k6 scripts, reviewed, then evaluated against a hand-written baseline.</p><div class="links"><a href="/docs/status" target="_blank">Project status</a><a href="/docs/evaluation" target="_blank">Evaluation evidence</a><a href="http://localhost:8000/swagger-ui/index.html" target="_blank">Springdoc API UI</a></div><p class="small">API target used by scripts: <code>http://localhost:8000</code></p></article><article class="card"><h2>Validate saved artifacts</h2><p class="muted">Checks the saved plan and runs <code>k6 inspect</code> on five generated scripts. This does not send HTTP traffic to the API.</p><button class="btn primary" id="validate">Validate plan + scripts</button><div id="validation-output" class="small" style="margin-top:12px"></div></article></div>
+<div class="section-head"><div><div class="tag">Current workload set</div><h2>Five saved profiles</h2></div><button class="btn" data-goto="profiles">Explore profiles</button></div><div class="grid profile-grid" id="overview-profiles"></div></section>
+<section class="view" id="profiles"><div class="section-head"><div><div class="tag">Saved plan, profiles_v1.json</div><h2>Workload profiles</h2></div></div><div class="grid profile-grid" id="all-profiles"></div><div class="section-head"><div><div class="tag">Generated artifact</div><h2>Script preview</h2></div><select class="select" id="script-select"></select></div><pre id="script-preview">Loading script…</pre><div class="section-head"><div><div class="tag">Optional hosted request</div><h2>Generate an AI candidate</h2></div></div><article class="card"><p class="muted">Uses Groq with the configured model to generate a script for the selected profile. The request may incur provider cost. The dashboard skips smoke execution; review and validate the saved candidate before running it.</p><label class="checkline"><input type="checkbox" id="confirm-groq"><span>I understand this sends a request to Groq and may incur cost. My Groq key is configured in the local .env file.</span></label><button class="btn primary" id="generate-ai" disabled>Generate candidate with Groq</button><div id="generation-status" class="muted" style="margin-top:12px"></div><pre id="generation-output">No generation request made.</pre></article></section>
+<section class="view" id="evaluation"><div class="section-head"><div><div class="tag">Recorded in results/comparison</div><h2>AI vs manual baseline</h2></div></div><article class="card"><p class="muted">These are recorded paced comparison runs. Read p95 and throughput with their run order and machine conditions in mind; two pairs are not enough to claim a general winner.</p><div class="tablewrap"><table><thead><tr><th>Run</th><th>Type</th><th>Requests</th><th>p95 ms</th><th>Failed rate</th><th>Checks passed</th></tr></thead><tbody id="runs"></tbody></table></div><div id="no-runs" class="empty" hidden>No paced comparison summaries found.</div></article>
+<div class="section-head"><div><div class="tag">Optional, creates new test traffic</div><h2>Run a paced comparison</h2></div></div><div class="grid cols"><article class="card"><h3>Before you start</h3><p class="muted">The comparison runs both AI and manual k6 scripts against <code>localhost:8000</code>. Start the Member Service first. It takes about four minutes and generates API traffic (previous runs received roughly 130–150 MB each).</p><div class="notice">Only click Run after confirming this is your local test system and it is ready for load.</div><label class="checkline"><input type="checkbox" id="confirm-load"><span>I started the local API and I agree to run both paced performance tests now.</span></label><div class="tools"><select class="select" id="order"><option value="ai-first">AI script first</option><option value="manual-first">Manual script first</option></select><button class="btn primary" id="run-comparison" disabled>Run comparison</button></div></article><article class="card"><h3>Run output</h3><div id="job-status" class="muted">No new run started.</div><pre id="job-output">New execution output will appear here.</pre></article></div></section>
+</main><footer class="foot">Project 10, Member Service. The dashboard listens on 127.0.0.1 only and does not initiate provider calls by itself. <span id="refreshed"></span></footer></div>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab));function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'})}document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>show(b.dataset.goto));
+function profileCard(p){let stages=(p.stages||[]).map(s=>`<li>${esc(s.duration)} → ${esc(s.target)} VUs <span class="muted">${esc(s.justification||'')}</span></li>`).join('');let traffic=(p.traffic_mix||[]).map(x=>`<span class="pill">${esc(x.operationId)} ${esc(x.percent)}%</span>`).join('');return `<article class="card profile"><h3>${esc(p.name)}<span class="tag">${(p.stages||[]).reduce((n,s)=>n+parseDuration(s.duration),0)}s total</span></h3><p>${esc(p.purpose)}</p><b class="small">Stages</b><ul>${stages}</ul><b class="small">Traffic mix</b><div>${traffic}</div><p class="small">Thresholds: p95 &lt; ${esc(p.thresholds?.http_req_duration_p95_ms)} ms · errors &lt; ${(Number(p.thresholds?.http_req_failed_rate||0)*100).toFixed(1)}%</p><p class="small">${esc(p.thresholds?.justification||'')}</p></article>`}function parseDuration(x){let m=String(x).match(/^(\d+)(s|m)$/);return m?Number(m[1])*(m[2]==='m'?60:1):0}
+async function post(path,body={}){let r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json()}
+async function load(){let d=await(await fetch('/api/status')).json();let ps=d.profiles||[];$('#profile-count').textContent=ps.length;$('#overview-profiles').innerHTML=ps.slice(0,2).map(profileCard).join('');$('#all-profiles').innerHTML=ps.map(profileCard).join('');$('#pair-count').textContent=new Set((d.comparisons||[]).map(x=>x.run.replace(/^(ai|manual)-paced-/,'').replace(/-summary$/,''))).size;$('#script-select').innerHTML=ps.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}.js</option>`).join('');renderRuns(d.comparisons||[]);$('#refreshed').textContent=' · Data loaded '+new Date(d.updated_at).toLocaleTimeString();await loadScript()}
+function renderRuns(runs){$('#runs').innerHTML=runs.map(r=>`<tr><td>${esc(r.run)}</td><td>${esc(r.kind)}</td><td>${fmt(r.requests)}</td><td>${fmt(r.p95_ms)}</td><td>${r.failed_rate==null?'—':(Number(r.failed_rate)*100).toFixed(2)+'%'}</td><td>${r.checks_pass_rate==null?'—':(Number(r.checks_pass_rate)*100).toFixed(1)+'%'}</td></tr>`).join('');$('#no-runs').hidden=runs.length>0}
+function fmt(v){return v==null?'—':typeof v==='number'?Number(v).toLocaleString(undefined,{maximumFractionDigits:2}):esc(v)}async function loadScript(){let d=await(await fetch('/api/script?profile='+encodeURIComponent($('#script-select').value))).json();$('#script-preview').textContent=d.script||d.error||'No script available.'}$('#script-select').onchange=loadScript;
+$('#validate').onclick=async()=>{let b=$('#validate');b.disabled=true;b.textContent='Validating…';$('#validation-output').textContent='Running offline plan and syntax checks…';try{let r=await post('/api/validate');$('#validation-output').innerHTML=`<p class="${r.ok?'good':'bad'}">${r.ok?'Validation passed':'Validation failed'}</p><pre>${esc(r.output)}</pre>`}catch(e){$('#validation-output').textContent=String(e)}finally{b.disabled=false;b.textContent='Validate plan + scripts'}};
+$('#confirm-load').onchange=()=>$('#run-comparison').disabled=!$('#confirm-load').checked;$('#run-comparison').onclick=async()=>{let b=$('#run-comparison');b.disabled=true;$('#job-status').textContent='Starting comparison…';try{let r=await post('/api/comparison',{order:$('#order').value});if(r.error)throw Error(r.error);poll(r.job_id)}catch(e){$('#job-status').textContent=String(e);b.disabled=!$('#confirm-load').checked}};
+$('#confirm-groq').onchange=()=>$('#generate-ai').disabled=!$('#confirm-groq').checked;$('#generate-ai').onclick=async()=>{let b=$('#generate-ai');b.disabled=true;$('#generation-status').textContent='Starting Groq generation…';try{let r=await post('/api/generate',{profile:$('#script-select').value,confirmed:$('#confirm-groq').checked});if(r.error)throw Error(r.error);pollGeneration(r.job_id)}catch(e){$('#generation-status').textContent=String(e);b.disabled=!$('#confirm-groq').checked}};
+async function poll(id){let d=await(await fetch('/api/jobs/'+encodeURIComponent(id))).json();$('#job-status').textContent='Status: '+d.status+ (d.exit_code==null?'':' · exit code '+d.exit_code);$('#job-output').textContent=d.output||'';$('#job-output').scrollTop=$('#job-output').scrollHeight;if(d.status==='running')setTimeout(()=>poll(id),1200);else{$('#run-comparison').disabled=!$('#confirm-load').checked;await load()}}
+async function pollGeneration(id){let d=await(await fetch('/api/jobs/'+encodeURIComponent(id))).json();$('#generation-status').textContent='Status: '+d.status+(d.exit_code==null?'':' · exit code '+d.exit_code);$('#generation-output').textContent=d.output||'';$('#generation-output').scrollTop=$('#generation-output').scrollHeight;if(d.status==='running')setTimeout(()=>pollGeneration(id),1200);else{$('#generate-ai').disabled=!$('#confirm-groq').checked;await load()}}
+load().catch(e=>{$('#profile-count').textContent='!';$('#overview-profiles').textContent='Could not read project files: '+e});
+</script></body></html>

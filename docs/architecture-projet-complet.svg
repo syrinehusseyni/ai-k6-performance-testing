@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1240" viewBox="0 0 1600 1240" role="img" aria-labelledby="title desc">
+  <title id="title">Architecture globale du projet 10</title>
+  <desc id="desc">Flux complet du projet de génération assistée par IA de tests de performance, depuis les entrées et la planification jusqu'à l'exécution contrôlée, l'évaluation et le rapport final. Les composants existants et ceux à réaliser sont indiqués.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth"><path d="M1,1 L11,6 L1,11 z" fill="#52657a"/></marker>
+    <marker id="arrow-green" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth"><path d="M1,1 L11,6 L1,11 z" fill="#16845b"/></marker>
+    <style>
+      .bg{fill:#f5f7fb}.title{font:700 34px Arial,sans-serif;fill:#152238}.subtitle{font:16px Arial,sans-serif;fill:#52657a}
+      .section{font:700 19px Arial,sans-serif;fill:#152238}.label{font:700 16px Arial,sans-serif;fill:#152238}.body{font:14px Arial,sans-serif;fill:#34465c}.small{font:13px Arial,sans-serif;fill:#52657a}
+      .box{fill:#fff;stroke:#9aaabd;stroke-width:2;rx:14}.existing{fill:#e8f5ef;stroke:#16845b;stroke-width:2}.todo{fill:#fff6df;stroke:#bd8614;stroke-width:2;stroke-dasharray:7 4}.neutral{fill:#edf2f8;stroke:#71839a;stroke-width:2}
+      .edge{fill:none;stroke:#52657a;stroke-width:3;marker-end:url(#arrow)}.edge-green{fill:none;stroke:#16845b;stroke-width:3;marker-end:url(#arrow-green)}.loop{fill:none;stroke:#bd8614;stroke-width:2.5;stroke-dasharray:7 5;marker-end:url(#arrow)}
+      .pill-ex{fill:#16845b}.pill-todo{fill:#bd8614}.pilltxt{font:700 11px Arial,sans-serif;fill:#fff;letter-spacing:.5px}
+    </style>
+  </defs>
+  <rect class="bg" width="1600" height="1240"/>
+  <text class="title" x="800" y="58" text-anchor="middle">Projet 10 — Architecture globale</text>
+  <text class="subtitle" x="800" y="88" text-anchor="middle">Génération et évaluation de tests de performance assistées par l’IA — API Member Service</text>
+  <rect x="1190" y="108" width="18" height="18" rx="4" class="existing"/><text class="small" x="1217" y="122">Déjà présent (à vérifier selon les étapes)</text>
+  <rect x="1450" y="108" width="18" height="18" rx="4" class="todo"/><text class="small" x="1477" y="122">À faire</text>
+
+  <!-- Main pipeline -->
+  <rect class="box neutral" x="80" y="145" width="1440" height="118"/>
+  <text class="section" x="105" y="178">1. Entrées du projet</text>
+  <rect class="existing" x="105" y="194" width="405" height="48" rx="10"/>
+  <text class="label" x="307" y="215" text-anchor="middle">Spécification OpenAPI</text><text class="small" x="307" y="234" text-anchor="middle">Member Service · pagination à synchroniser depuis springdoc</text>
+  <rect class="todo" x="598" y="194" width="405" height="48" rx="10"/>
+  <text class="label" x="800" y="215" text-anchor="middle">Demande en langage naturel</text><text class="small" x="800" y="234" text-anchor="middle">Ex. charge attendue, scénarios et objectifs</text>
+  <rect class="todo" x="1090" y="194" width="405" height="48" rx="10"/>
+  <text class="label" x="1292" y="215" text-anchor="middle">Faits sur l’environnement</text><text class="small" x="1292" y="234" text-anchor="middle">Utilisateurs, SLA, matériel et limites</text>
+
+  <path class="edge" d="M800 263 L800 294"/>
+  <rect class="box existing" x="440" y="298" width="720" height="90"/>
+  <rect class="pill-ex" x="1034" y="309" width="105" height="22" rx="11"/><text class="pilltxt" x="1086" y="324" text-anchor="middle">EXISTANT</text>
+  <text class="section" x="800" y="333" text-anchor="middle">2. Planification et génération</text>
+  <text class="body" x="800" y="360" text-anchor="middle">Plan de test structuré → validation du plan → scripts k6 par profil</text>
+  <text class="small" x="800" y="379" text-anchor="middle">Plan enregistré + rendu déterministe V0 + essais directs de génération LLM</text>
+
+  <path class="edge" d="M800 388 L800 420"/>
+  <rect class="box neutral" x="90" y="424" width="1420" height="210"/>
+  <text class="section" x="120" y="456">3. Validation automatique et réparation bornée</text>
+  <rect class="existing" x="125" y="482" width="300" height="85" rx="12"/>
+  <text class="label" x="275" y="509" text-anchor="middle">Contrôles de script</text><text class="small" x="275" y="533" text-anchor="middle">Syntaxe · chemins · méthodes</text><text class="small" x="275" y="552" text-anchor="middle">profil · couverture · lecture seule</text>
+  <rect class="existing" x="500" y="482" width="270" height="85" rx="12"/>
+  <text class="label" x="635" y="509" text-anchor="middle">Smoke test faible charge</text><text class="small" x="635" y="535" text-anchor="middle">À refaire et à réconcilier</text><text class="small" x="635" y="554" text-anchor="middle">avec les seuils exportés</text>
+  <polygon points="900,486 975,524 900,562 825,524" fill="#fff" stroke="#71839a" stroke-width="2"/>
+  <text class="label" x="900" y="529" text-anchor="middle">Valide ?</text>
+  <rect class="existing" x="1040" y="482" width="410" height="85" rx="12"/>
+  <rect class="pill-ex" x="1302" y="490" width="130" height="22" rx="11"/><text class="pilltxt" x="1367" y="505" text-anchor="middle">EXPÉRIMENTAL</text>
+  <text class="label" x="1245" y="523" text-anchor="middle">Réparation IA — max. 2 tentatives</text><text class="small" x="1245" y="547" text-anchor="middle">Conserver script initial, versions, erreurs et résultats</text>
+  <path class="edge" d="M425 524 L496 524"/><path class="edge" d="M770 524 L819 524"/>
+  <path class="loop" d="M975 524 L1035 524"/><text class="small" x="1005" y="510" text-anchor="middle">non</text>
+  <path class="loop" d="M1245 482 C1245 450 275 450 275 478"/>
+  <text class="small" x="760" y="444" text-anchor="middle">Nouvelle validation après réparation · arrêt après deux essais</text>
+  <path class="edge-green" d="M900 562 L900 600 L800 600 L800 661"/><text class="small" x="914" y="590">oui</text>
+
+  <rect class="box todo" x="260" y="665" width="1080" height="100"/>
+  <rect class="pill-todo" x="1193" y="676" width="125" height="22" rx="11"/><text class="pilltxt" x="1255" y="691" text-anchor="middle">À COMPLÉTER</text>
+  <text class="section" x="800" y="707" text-anchor="middle">4. Revue humaine et gel du script approuvé</text>
+  <text class="body" x="800" y="733" text-anchor="middle">Relecture du diff · sécurité des données · charge et seuils · décision et temps de revue</text>
+  <text class="small" x="800" y="753" text-anchor="middle">Archiver le script exact, son hash et la révision Git avant les tests lourds</text>
+
+  <path class="edge" d="M800 765 L800 798"/>
+  <rect class="box neutral" x="80" y="802" width="1440" height="160"/>
+  <text class="section" x="110" y="834">5. Exécution contrôlée — mêmes conditions pour les deux scripts</text>
+  <rect class="todo" x="115" y="854" width="375" height="80" rx="12"/>
+  <text class="label" x="302" y="881" text-anchor="middle">Environnement reproductible</text><text class="small" x="302" y="904" text-anchor="middle">Docker Compose · seed/reset · limites ressources</text><text class="small" x="302" y="923" text-anchor="middle">API build, base et matériel documentés</text>
+  <rect class="existing" x="610" y="854" width="350" height="80" rx="12"/>
+  <text class="label" x="785" y="881" text-anchor="middle">Script IA approuvé</text><text class="small" x="785" y="906" text-anchor="middle">Profil k6 · hash gelé</text>
+  <rect class="existing" x="1090" y="854" width="370" height="80" rx="12"/>
+  <text class="label" x="1275" y="881" text-anchor="middle">Baseline écrite à la main</text><text class="small" x="1275" y="906" text-anchor="middle">Script de charge présent · comparaison non exécutée</text>
+  <path class="edge" d="M490 894 L605 894"/><path class="edge" d="M490 914 L1085 914"/>
+  <path class="edge" d="M785 934 L785 977"/><path class="edge" d="M1275 934 L1275 977"/>
+
+  <rect class="box existing" x="245" y="980" width="500" height="90"/>
+  <text class="label" x="495" y="1010" text-anchor="middle">k6 → API Spring Boot → PostgreSQL</text><text class="small" x="495" y="1035" text-anchor="middle">Smoke puis charge; stress/spike/soak après vérification des limites</text><text class="small" x="495" y="1055" text-anchor="middle">Données de test sûres · reset reproductible à compléter</text>
+  <rect class="box todo" x="855" y="980" width="500" height="90"/>
+  <text class="label" x="1105" y="1010" text-anchor="middle">Exécutions appariées et répétées</text><text class="small" x="1105" y="1035" text-anchor="middle">IA et baseline · même profil, build, base, limites et protocole</text><text class="small" x="1105" y="1055" text-anchor="middle">Ordre alterné · plusieurs répétitions · métadonnées par run</text>
+
+  <path class="edge" d="M495 1070 L495 1103 L800 1103"/><path class="edge" d="M1105 1070 L1105 1103 L800 1103 L800 1122"/>
+  <rect class="box neutral" x="180" y="1125" width="1240" height="86"/>
+  <text class="section" x="800" y="1155" text-anchor="middle">6. Mesures, comparaison et livrables finaux</text>
+  <text class="body" x="800" y="1181" text-anchor="middle">p95 · débit · erreurs · checks · CPU/mémoire · validité IA · réparations · couverture · temps humain · coût/latence IA</text>
+  <text class="small" x="800" y="1201" text-anchor="middle">Résultats bruts + journaux + rapport honnête + démo reproductible</text>
+</svg>
