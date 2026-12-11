@@ -36,7 +36,12 @@ build/
 results/raw/
 results/*/*-raw.json
 results/*/*_raw.json
+results/*/*-summary.json
+results/*/*-console.txt
+results/*/*-k6.log
+results/comparison/paced-comparison-*.txt
 .env
 *.bak
+tmp/
 __pycache__/
 *.py[cod]

@@ -23,7 +23,9 @@ Start the dashboard from the repository root:
 python .\ui\server.py
 ```
 
-Then open `http://127.0.0.1:8765`. It is an interactive demo workbench: enter a performance request and environment facts, ask Groq for a plan, inspect its validation, activate it, and render k6 scripts. It can also load the saved plan without an AI call, preview scripts, validate them, and display recorded comparison results. The interface binds to loopback only, so run it on the demo computer. Plan/script generation and offline validation do not require the Member API; a live comparison does. Each Groq action requires an explicit acknowledgement and may incur cost.
+Then open `http://127.0.0.1:8765`. It is an interactive demo workbench: enter a performance request and environment facts, ask Groq for a plan, inspect its validation, activate it, and render k6 scripts. It can also load the saved plan without an AI call, preview scripts, validate them, launch a selected k6 profile, and display readable metrics with threshold results. The **Historique** tab lists saved profile runs (smoke/load/stress/spike/soak) and their results. The interface binds to loopback only, so run it on the demo computer. Plan/script generation and offline validation do not require the Member API; live tests do. Each Groq action requires an explicit acknowledgement and may incur cost.
+
+To run a profile from the interface, start PostgreSQL and Member Service first, open **Exécuter**, choose **Smoke**, confirm the local API/test traffic, then click **Lancer le profil**. The page shows request count/rate, average and p95 latency, HTTP errors, successful checks, received data, duration and VUs, plus a pass/fail result for each threshold. Expand **Afficher les logs complets k6** for raw console output. Summary and raw metric files are saved under `results/<profile>/`. Start with smoke; larger profiles may place significant load on your machine and database.
 
 ## Prerequisites
 

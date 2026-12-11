@@ -2,417 +2,227 @@
   "profiles": [
     {
       "name": "smoke",
-      "purpose": "Verify that all REST API endpoints are operational under minimal load and that the application returns correct HTTP responses before running larger tests.",
+      "purpose": "Validate basic read endpoints and environment stability before a full test cycle.",
       "stages": [
         {
-          "duration": "30s",
-          "target": 1,
-          "justification": "One virtual user is sufficient to verify basic functionality without generating significant database load."
-        },
-        {
-          "duration": "30s",
-          "target": 3,
-          "justification": "Three virtual users provide a small concurrency check while keeping the test environment safe."
+          "duration": "1m",
+          "target": 5,
+          "justification": "Small number of virtual users to quickly verify that the service starts and returns data."
         }
       ],
       "traffic_mix": [
         {
-          "operationId": "findOneMemberById",
-          "percent": 25,
-          "justification": "Member lookup by ID is a common read operation."
+          "operationId": "findMembers",
+          "percent": 70,
+          "justification": "Bulk list is the most common read operation."
         },
         {
-          "operationId": "findOneMemberByCin",
+          "operationId": "findOneMemberById",
           "percent": 15,
-          "justification": "CIN lookup validates the search functionality."
+          "justification": "Lookup by primary key is frequent in UI screens."
+        },
+        {
+          "operationId": "findMembersPaginated",
+          "percent": 10,
+          "justification": "Paginated view used by data tables."
         },
         {
           "operationId": "findOneMemberByEmail",
-          "percent": 15,
-          "justification": "Email lookup validates another frequently used search operation."
-        },
-        {
-          "operationId": "findEtudiantsByEncadrant",
-          "percent": 20,
-          "justification": "Retrieving students by supervisor is an important research-lab operation."
-        },
-        {
-          "operationId": "findMembers",
-          "percent": 15,
-          "justification": "Listing all members verifies the collection endpoint."
-        },
-        {
-          "operationId": "addMember",
-          "percent": 2,
-          "justification": "Student creation is tested occasionally using unique CIN and email values."
-        },
-        {
-          "operationId": "addMember_1",
-          "percent": 2,
-          "justification": "Teacher creation is tested with unique data to avoid database conflicts."
-        },
-        {
-          "operationId": "updateMember",
-          "percent": 2,
-          "justification": "Student updates receive a small share to verify modification functionality."
-        },
-        {
-          "operationId": "updateMember_1",
-          "percent": 2,
-          "justification": "Teacher updates are included to verify both member types."
-        },
-        {
-          "operationId": "deleteMember",
-          "percent": 2,
-          "justification": "Deletion is tested only on dedicated test records."
+          "percent": 5,
+          "justification": "Email search is occasional but required."
         }
       ],
       "thresholds": {
         "http_req_duration_p95_ms": 1000,
-        "http_req_failed_rate": 0.05,
-        "justification": "A 1000 ms p95 and 5% maximum error rate provide reasonable initial checks while allowing for application startup and database initialization."
+        "http_req_failed_rate": 0.01,
+        "justification": "Smoke test tolerates a higher latency ceiling while still requiring <1 % failures."
       }
     },
     {
       "name": "load",
-      "purpose": "Evaluate API performance under normal expected research-lab traffic, with emphasis on read operations and moderate concurrent access.",
+      "purpose": "Measure performance under expected moderate production load.",
       "stages": [
         {
           "duration": "1m",
           "target": 10,
-          "justification": "Ten virtual users provide a gradual increase from the smoke test."
+          "justification": "Warm‑up to let JVM caches fill."
         },
         {
           "duration": "3m",
-          "target": 25,
-          "justification": "Twenty-five concurrent users simulate moderate normal website activity."
+          "target": 30,
+          "justification": "Steady state representing typical concurrent users."
         },
         {
           "duration": "1m",
-          "target": 25,
-          "justification": "A stable period at 25 users allows measurement of sustained performance."
-        },
-        {
-          "duration": "1m",
-          "target": 0,
-          "justification": "Gradual ramp-down allows the system to recover after normal load."
+          "target": 5,
+          "justification": "Cool‑down to observe graceful degradation."
         }
       ],
       "traffic_mix": [
         {
+          "operationId": "findMembers",
+          "percent": 40,
+          "justification": "Main dashboard loads the full list."
+        },
+        {
           "operationId": "findOneMemberById",
-          "percent": 25,
-          "justification": "ID lookup represents a common read operation."
+          "percent": 30,
+          "justification": "Detail view of a member."
+        },
+        {
+          "operationId": "findMembersPaginated",
+          "percent": 15,
+          "justification": "Paginated tables in admin UI."
         },
         {
           "operationId": "findOneMemberByCin",
-          "percent": 15,
-          "justification": "CIN search represents regular member identification."
-        },
-        {
-          "operationId": "findOneMemberByEmail",
-          "percent": 15,
-          "justification": "Email search represents another frequent lookup."
+          "percent": 10,
+          "justification": "Search by national ID used by staff."
         },
         {
           "operationId": "findEtudiantsByEncadrant",
-          "percent": 20,
-          "justification": "Supervisor-based student retrieval is relevant to daily lab activity."
-        },
-        {
-          "operationId": "findMembers",
-          "percent": 15,
-          "justification": "Listing members represents a significant read workload."
-        },
-        {
-          "operationId": "addMember",
-          "percent": 2,
-          "justification": "Student creation is occasional and uses unique test data."
-        },
-        {
-          "operationId": "addMember_1",
-          "percent": 2,
-          "justification": "Teacher creation represents occasional administrative activity."
-        },
-        {
-          "operationId": "updateMember",
-          "percent": 2,
-          "justification": "Student updates are infrequent administrative operations."
-        },
-        {
-          "operationId": "updateMember_1",
-          "percent": 2,
-          "justification": "Teacher updates are included at a low frequency."
-        },
-        {
-          "operationId": "deleteMember",
-          "percent": 2,
-          "justification": "Deletion is rare and restricted to dedicated test records."
+          "percent": 5,
+          "justification": "Supervisor‑student relationship lookup."
         }
       ],
       "thresholds": {
         "http_req_duration_p95_ms": 500,
         "http_req_failed_rate": 0.01,
-        "justification": "A 500 ms p95 target provides a reasonable responsiveness objective under normal load, while a 1% maximum error rate ensures reliable API behavior."
+        "justification": "Load SLA: 95th‑percentile ≤ 500 ms and error rate ≤ 1 %."
       }
     },
     {
       "name": "stress",
-      "purpose": "Identify the API's performance limits and determine how increasing concurrency affects latency, errors, and database responsiveness.",
+      "purpose": "Determine the breaking point by exceeding expected peak load.",
       "stages": [
         {
-          "duration": "1m",
-          "target": 25,
-          "justification": "Twenty-five users establish a reference load before increasing pressure."
+          "duration": "5m",
+          "target": 80,
+          "justification": "Sustained high concurrency to push CPU, memory, and DB."
         },
         {
-          "duration": "2m",
-          "target": 50,
-          "justification": "Fifty users increase concurrency beyond the expected normal workload."
-        },
-        {
-          "duration": "2m",
-          "target": 100,
-          "justification": "One hundred users apply substantial pressure to the single-machine environment."
-        },
-        {
-          "duration": "2m",
-          "target": 150,
-          "justification": "One hundred and fifty users help expose saturation and resource limitations."
-        },
-        {
-          "duration": "1m",
-          "target": 0,
-          "justification": "Ramp-down provides an opportunity to observe system recovery after heavy load."
+          "duration": "5m",
+          "target": 80,
+          "justification": "Maintain pressure to observe stability over time."
         }
       ],
       "traffic_mix": [
         {
+          "operationId": "findMembers",
+          "percent": 50,
+          "justification": "Heavy bulk reads dominate under stress."
+        },
+        {
           "operationId": "findOneMemberById",
-          "percent": 25,
-          "justification": "ID lookup remains a major source of read traffic."
+          "percent": 20,
+          "justification": "Individual record lookups remain frequent."
+        },
+        {
+          "operationId": "findMembersPaginated",
+          "percent": 15,
+          "justification": "Paged queries add load to DB."
         },
         {
           "operationId": "findOneMemberByCin",
-          "percent": 15,
-          "justification": "CIN search increases pressure on database lookup operations."
-        },
-        {
-          "operationId": "findOneMemberByEmail",
-          "percent": 15,
-          "justification": "Email search contributes additional concurrent database queries."
+          "percent": 10,
+          "justification": "Searches by CIN still occur."
         },
         {
           "operationId": "findEtudiantsByEncadrant",
-          "percent": 20,
-          "justification": "Supervisor-based retrieval tests relational query performance."
-        },
-        {
-          "operationId": "findMembers",
-          "percent": 15,
-          "justification": "Listing members tests the API under concurrent collection retrieval."
-        },
-        {
-          "operationId": "addMember",
-          "percent": 2,
-          "justification": "Student creation introduces occasional write operations."
-        },
-        {
-          "operationId": "addMember_1",
-          "percent": 2,
-          "justification": "Teacher creation contributes additional write pressure."
-        },
-        {
-          "operationId": "updateMember",
-          "percent": 2,
-          "justification": "Student updates test concurrent database modifications."
-        },
-        {
-          "operationId": "updateMember_1",
-          "percent": 2,
-          "justification": "Teacher updates test modification performance for the second entity type."
-        },
-        {
-          "operationId": "deleteMember",
-          "percent": 2,
-          "justification": "Deletion adds occasional database write pressure using isolated test records."
+          "percent": 5,
+          "justification": "Supervisor queries are minor but included."
         }
       ],
       "thresholds": {
-        "http_req_duration_p95_ms": 1500,
-        "http_req_failed_rate": 0.10,
-        "justification": "A 1500 ms p95 and 10% maximum error rate allow controlled degradation during stress testing while identifying unacceptable saturation."
+        "http_req_duration_p95_ms": 800,
+        "http_req_failed_rate": 0.05,
+        "justification": "Stress test accepts higher latency and up‑to 5 % failures before the system is considered unstable."
       }
     },
     {
       "name": "spike",
-      "purpose": "Evaluate how the REST API reacts to sudden traffic increases and whether it can recover when traffic returns to normal levels.",
+      "purpose": "Assess system reaction to a sudden, short‑lived surge in traffic.",
       "stages": [
         {
           "duration": "1m",
           "target": 10,
-          "justification": "Ten users establish the normal baseline before the sudden increase."
+          "justification": "Baseline traffic before the spike."
         },
         {
           "duration": "30s",
           "target": 100,
-          "justification": "One hundred users create a sudden traffic spike to test rapid resource demand."
-        },
-        {
-          "duration": "1m",
-          "target": 100,
-          "justification": "Maintaining the spike briefly reveals whether the application can sustain sudden pressure."
-        },
-        {
-          "duration": "30s",
-          "target": 10,
-          "justification": "A rapid reduction checks how quickly the system returns to its baseline."
+          "justification": "Instantaneous spike to evaluate auto‑scaling and queue handling."
         },
         {
           "duration": "1m",
           "target": 10,
-          "justification": "Maintaining baseline traffic allows observation of post-spike recovery."
+          "justification": "Return to normal load to verify recovery."
         }
       ],
       "traffic_mix": [
         {
+          "operationId": "findMembers",
+          "percent": 40,
+          "justification": "Bulk reads are still the dominant request."
+        },
+        {
           "operationId": "findOneMemberById",
-          "percent": 25,
-          "justification": "ID lookup represents common traffic during sudden increases."
+          "percent": 30,
+          "justification": "Frequent detail lookups."
+        },
+        {
+          "operationId": "findMembersPaginated",
+          "percent": 15,
+          "justification": "Table pagination."
         },
         {
           "operationId": "findOneMemberByCin",
-          "percent": 15,
-          "justification": "CIN search contributes to the spike's database read workload."
-        },
-        {
-          "operationId": "findOneMemberByEmail",
-          "percent": 15,
-          "justification": "Email search represents additional concurrent lookup requests."
+          "percent": 10,
+          "justification": "ID search."
         },
         {
           "operationId": "findEtudiantsByEncadrant",
-          "percent": 20,
-          "justification": "Supervisor queries test relational reads during traffic bursts."
-        },
-        {
-          "operationId": "findMembers",
-          "percent": 15,
-          "justification": "Member listing contributes collection retrieval traffic."
-        },
-        {
-          "operationId": "addMember",
-          "percent": 2,
-          "justification": "Student creation remains an occasional write operation."
-        },
-        {
-          "operationId": "addMember_1",
-          "percent": 2,
-          "justification": "Teacher creation introduces limited write activity."
-        },
-        {
-          "operationId": "updateMember",
-          "percent": 2,
-          "justification": "Student updates represent infrequent administrative activity."
-        },
-        {
-          "operationId": "updateMember_1",
-          "percent": 2,
-          "justification": "Teacher updates represent additional occasional writes."
-        },
-        {
-          "operationId": "deleteMember",
-          "percent": 2,
-          "justification": "Deletion remains limited to dedicated test records."
+          "percent": 5,
+          "justification": "Supervisor query."
         }
       ],
       "thresholds": {
         "http_req_duration_p95_ms": 1000,
-        "http_req_failed_rate": 0.05,
-        "justification": "A 1000 ms p95 and 5% maximum error rate evaluate whether the API handles sudden traffic bursts without excessive degradation."
+        "http_req_failed_rate": 0.1,
+        "justification": "Spike tolerates up to 1 s latency and 10 % errors during the burst."
       }
     },
     {
       "name": "soak",
-      "purpose": "Evaluate API stability under sustained moderate traffic and detect possible memory leaks, resource exhaustion, or progressive performance degradation.",
+      "purpose": "Validate long‑duration stability under a constant moderate load.",
       "stages": [
         {
-          "duration": "1m",
-          "target": 10,
-          "justification": "Ten users provide a gradual transition from idle conditions."
-        },
-        {
-          "duration": "6m",
+          "duration": "9m",
           "target": 20,
-          "justification": "Twenty concurrent users maintain a moderate workload long enough to observe resource stability."
-        },
-        {
-          "duration": "1m",
-          "target": 20,
-          "justification": "An additional stable period allows final comparison of latency and error behavior."
-        },
-        {
-          "duration": "1m",
-          "target": 0,
-          "justification": "Ramp-down allows observation of resource recovery after sustained activity."
+          "justification": "Extended run below the 10‑minute limit to detect memory leaks or resource exhaustion."
         }
       ],
       "traffic_mix": [
         {
-          "operationId": "findOneMemberById",
-          "percent": 25,
-          "justification": "ID lookup represents frequent sustained read traffic."
-        },
-        {
-          "operationId": "findOneMemberByCin",
-          "percent": 15,
-          "justification": "CIN searches maintain realistic database lookup activity."
-        },
-        {
-          "operationId": "findOneMemberByEmail",
-          "percent": 15,
-          "justification": "Email searches contribute sustained read operations."
-        },
-        {
-          "operationId": "findEtudiantsByEncadrant",
-          "percent": 20,
-          "justification": "Supervisor-based queries exercise relational retrieval over time."
-        },
-        {
           "operationId": "findMembers",
-          "percent": 15,
-          "justification": "Member listing maintains collection retrieval activity."
+          "percent": 50,
+          "justification": "Regular full‑list refreshes."
         },
         {
-          "operationId": "addMember",
-          "percent": 2,
-          "justification": "Student creation introduces occasional writes using unique test data."
+          "operationId": "findOneMemberById",
+          "percent": 30,
+          "justification": "Member detail access."
         },
         {
-          "operationId": "addMember_1",
-          "percent": 2,
-          "justification": "Teacher creation contributes limited sustained write activity."
-        },
-        {
-          "operationId": "updateMember",
-          "percent": 2,
-          "justification": "Student updates simulate occasional administrative modifications."
-        },
-        {
-          "operationId": "updateMember_1",
-          "percent": 2,
-          "justification": "Teacher updates maintain coverage of both entity types."
-        },
-        {
-          "operationId": "deleteMember",
-          "percent": 2,
-          "justification": "Deletion remains occasional and uses dedicated test records."
+          "operationId": "findMembersPaginated",
+          "percent": 20,
+          "justification": "Paged browsing."
         }
       ],
       "thresholds": {
         "http_req_duration_p95_ms": 600,
         "http_req_failed_rate": 0.02,
-        "justification": "A 600 ms p95 and 2% maximum error rate verify that sustained moderate traffic does not progressively degrade API responsiveness or reliability."
+        "justification": "Soak test aims for ≤ 600 ms latency and ≤ 2 % errors over the duration."
       }
     }
   ]

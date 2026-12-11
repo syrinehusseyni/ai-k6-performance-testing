@@ -131,6 +131,173 @@ def render_active_plan():
         return {"ok": False, "output": str(exc)}
 
 
+def metric_values(summary: dict, name: str):
+    results = summary.get("results", {})
+    if isinstance(results.get("metrics"), list):
+        for metric in results["metrics"]:
+            if metric.get("name") == name:
+                return metric.get("values", {})
+        return {}
+    return summary.get("metrics", {}).get(name, {})
+
+
+def checks_values(summary: dict):
+    checks = summary.get("results", {}).get("checks", {})
+    if isinstance(checks.get("metrics"), list):
+        for metric in checks["metrics"]:
+            if metric.get("name") == "checks_succeeded":
+                return metric.get("values", {})
+    if isinstance(checks, dict) and any(key in checks for key in ("rate", "passes", "fails")):
+        return checks
+    return metric_values(summary, "checks")
+
+
+def profile_result(profile: str, run_id: str, process_code: int):
+    folder = ROOT / "results" / profile
+    summary_path = folder / f"{run_id}-summary.json"
+    console_path = folder / f"{run_id}-console.txt"
+    raw_path = folder / f"{run_id}-raw.json"
+    summary = json_file(summary_path, {})
+    if not summary:
+        return {"ok": False, "message": "No k6 summary was saved. Check the run log.",
+                "exit_code": process_code, "console_path": str(console_path.relative_to(ROOT))}
+    plan = json_file(ROOT / "ai" / "output" / "profiles_v1.json", {"profiles": []})
+    selected = next((p for p in plan.get("profiles", []) if p.get("name") == profile), {})
+    limits = selected.get("thresholds", {})
+    duration = summary.get("config", {}).get("duration")
+    if duration is None:
+        duration = sum(parse_duration_seconds(s.get("duration", "0s")) for s in selected.get("stages", []))
+    requests = metric_values(summary, "http_reqs")
+    latency = metric_values(summary, "http_req_duration")
+    failed = metric_values(summary, "http_req_failed")
+    received = metric_values(summary, "data_received")
+    checks = checks_values(summary)
+    vus = metric_values(summary, "vus")
+    vus_max = metric_values(summary, "vus_max")
+    request_count = requests.get("count")
+    request_rate = requests.get("rate")
+    p95 = latency.get("p95") or latency.get("p(95)")
+    if isinstance(duration, (int, float)) and duration > 0 and request_rate is None and request_count is not None:
+        request_rate = request_count / duration
+    failed_rate = failed.get("rate", failed.get("value"))
+    check_rate = checks.get("rate", checks.get("value"))
+    max_vus = vus_max.get("max", vus_max.get("value"))
+    if max_vus is None:
+        max_vus = vus.get("max")
+    p95_limit = limits.get("http_req_duration_p95_ms")
+    error_limit = limits.get("http_req_failed_rate")
+    p95_ok = p95 is not None and p95_limit is not None and p95 < p95_limit
+    errors_ok = failed_rate is not None and error_limit is not None and failed_rate < error_limit
+    checks_ok = check_rate is not None and check_rate > 0.99
+    passed = process_code == 0 and p95_ok and errors_ok and checks_ok
+    return {
+        "ok": passed, "profile": profile, "run_id": run_id, "exit_code": process_code,
+        "status": "PASSED" if passed else "FAILED",
+        "requests": request_count, "requests_per_second": request_rate,
+        "p95_ms": p95, "average_ms": latency.get("avg"),
+        "http_failed_rate": failed_rate, "checks_pass_rate": check_rate,
+        "data_received_bytes": received.get("count"), "duration_s": duration, "max_vus": max_vus,
+        "thresholds": {"p95_ms": p95_limit, "http_failed_rate": error_limit, "checks_pass_rate": 0.99},
+        "thresholds_passed": {"p95": p95_ok, "http_errors": errors_ok, "checks": checks_ok},
+        "summary_path": str(summary_path.relative_to(ROOT)),
+        "console_path": str(console_path.relative_to(ROOT)),
+        "raw_path": str(raw_path.relative_to(ROOT)),
+    }
+
+
+def profile_run_worker(job_id: str, profile: str):
+    shell = shutil.which("powershell.exe") or shutil.which("pwsh")
+    if not shell:
+        with jobs_lock:
+            jobs[job_id].update(status="failed", output="PowerShell was not found on PATH.")
+        return
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    command = [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+               str(ROOT / "tools" / "run_k6.ps1"), "-Profile", profile, "-RunId", run_id]
+    try:
+        process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                   text=True, encoding="utf-8", errors="replace", shell=False, bufsize=1)
+        assert process.stdout is not None
+        for line in process.stdout:
+            with jobs_lock:
+                if job_id in jobs:
+                    jobs[job_id]["output"] = (jobs[job_id]["output"] + line)[-30000:]
+        shell_code = process.wait(timeout=1200)
+        console_path = ROOT / "results" / profile / f"{run_id}-console.txt"
+        console = console_path.read_text(encoding="utf-8-sig", errors="replace") if console_path.exists() else ""
+        code_match = re.search(r"(?im)^\s*RUN_EXIT_CODE=(-?\d+)", console)
+        code = int(code_match.group(1)) if code_match else shell_code
+        if not code_match:
+            console_path.parent.mkdir(parents=True, exist_ok=True)
+            with console_path.open("a", encoding="utf-8") as stream:
+                stream.write(f"\nRUN_EXIT_CODE={code}\n")
+        result = profile_result(profile, run_id, code)
+        with jobs_lock:
+            jobs[job_id].update(status="complete" if code == 0 else "failed", exit_code=code, result=result)
+    except Exception as exc:
+        with jobs_lock:
+            jobs[job_id].update(status="failed", output=(jobs[job_id]["output"] + f"\n{exc}")[-30000:])
+
+
+def profile_run_history():
+    history = []
+    for profile in PROFILES:
+        folder = ROOT / "results" / profile
+        for summary_path in sorted(folder.glob("*-summary.json"), reverse=True):
+            run_id = summary_path.name.removesuffix("-summary.json")
+            console_path = folder / f"{run_id}-console.txt"
+            console = console_path.read_text(encoding="utf-8-sig", errors="replace") if console_path.exists() else ""
+            code_match = re.search(r"(?im)^\ufeff?\s*RUN_EXIT_CODE=(-?\d+)", console)
+            exit_code = int(code_match.group(1)) if code_match else None
+            result = profile_result(profile, run_id, exit_code if exit_code is not None else 0)
+            if result.get("message"):
+                continue
+            passed = result.get("thresholds_passed", {})
+            threshold_miss = (
+                (result.get("p95_ms") is not None and passed.get("p95") is False)
+                or (result.get("http_failed_rate") is not None and passed.get("http_errors") is False)
+                or (result.get("checks_pass_rate") is not None and passed.get("checks") is False)
+            )
+            thresholds_known = all(value is not None for value in (
+                result.get("p95_ms"), result.get("http_failed_rate"), result.get("checks_pass_rate")
+            ))
+            if exit_code is not None and exit_code != 0:
+                outcome = f"Échec · code {exit_code}"
+            elif threshold_miss:
+                outcome = "Seuil non respecté" if exit_code is not None else "Seuil non respecté · code non archivé"
+            elif exit_code == 0 and thresholds_known and all(passed.values()):
+                outcome = "Réussi · seuils respectés"
+            elif thresholds_known and all(passed.values()):
+                outcome = "Seuils respectés · code non archivé"
+            else:
+                outcome = "À vérifier · code de sortie absent"
+            stamp = run_id
+            try:
+                stamp = datetime.strptime(run_id, "%Y%m%d-%H%M%S").replace(tzinfo=timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                pass
+            history.append({
+                "profile": profile, "run_id": run_id, "started_at": stamp,
+                "duration_s": result.get("duration_s"), "max_vus": result.get("max_vus"),
+                "requests": result.get("requests"), "requests_per_second": result.get("requests_per_second"),
+                "p95_ms": result.get("p95_ms"), "http_failed_rate": result.get("http_failed_rate"),
+                "checks_pass_rate": result.get("checks_pass_rate"),
+                "data_received_bytes": result.get("data_received_bytes"),
+                "thresholds_passed": result.get("thresholds_passed"),
+                "exit_code": exit_code, "outcome": outcome,
+                "summary_path": result.get("summary_path"), "console_path": result.get("console_path"),
+            })
+    return sorted(history, key=lambda item: item["run_id"], reverse=True)
+
+
+def parse_duration_seconds(value: str) -> int:
+    match = re.fullmatch(r"(\d+)(s|m)", value)
+    if not match:
+        return 0
+    amount, unit = match.groups()
+    return int(amount) * (60 if unit == "m" else 1)
+
+
 def json_file(path: Path, fallback=None):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -155,6 +322,7 @@ def comparison_runs():
                 break
         failed_rate = metrics.get("http_req_failed", {}).get("rate")
         check_rate = checks.get("checks_succeeded", {}).get("rate")
+        received = metrics.get("data_received", {}).get("count")
         data_status = (
             "Run incomplete: no exit code recorded" if exit_code is None
             else f"k6 exited {exit_code}" if exit_code != 0
@@ -168,9 +336,12 @@ def comparison_runs():
             "exit_code": exit_code,
             "duration_s": data.get("config", {}).get("duration"),
             "requests": metrics.get("http_reqs", {}).get("count"),
+            "requests_per_second": metrics.get("http_reqs", {}).get("rate"),
             "p95_ms": metrics.get("http_req_duration", {}).get("p95"),
+            "average_ms": metrics.get("http_req_duration", {}).get("avg"),
             "failed_rate": failed_rate,
             "checks_pass_rate": check_rate,
+            "data_received_bytes": received,
             "data_status": data_status,
             "k6_version": data.get("metadata", {}).get("k6_version"),
         })
@@ -184,6 +355,7 @@ def status_data():
         "system": "Spring Boot Member Service API",
         "api_url": "http://localhost:8000",
         "profiles": plan.get("profiles", []),
+        "profile_runs": profile_run_history(),
         "comparisons": comparison_runs(),
         "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
@@ -348,6 +520,16 @@ class Handler(BaseHTTPRequestHandler):
             return
         if route == "/api/validate":
             self.send_json(run_validation())
+        elif route == "/api/run-profile":
+            profile = data.get("profile")
+            if profile not in PROFILES or data.get("confirmed") is not True:
+                self.send_json({"error": "Choose a profile and confirm that you want to send test traffic."}, 400)
+                return
+            job_id = uuid.uuid4().hex[:12]
+            with jobs_lock:
+                jobs[job_id] = {"status": "running", "output": f"Starting {profile} k6 profile…\n"}
+            threading.Thread(target=profile_run_worker, args=(job_id, profile), daemon=True).start()
+            self.send_json({"job_id": job_id})
         elif route == "/api/generate-plan":
             fields = ("request", "expected_users", "sla", "hardware")
             inputs = {key: str(data.get(key, "")).strip() for key in fields}

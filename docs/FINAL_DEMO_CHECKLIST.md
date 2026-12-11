@@ -9,7 +9,7 @@ This checklist is for completing the essential Project 10 presentation with the 
 - A direct AI script-generation workflow that records prompts, responses, metadata and validation outcomes.
 - k6 syntax inspection, smoke validation, and a bounded repair workflow.
 - A hand-written load baseline and two completed paced AI/manual comparison pairs in opposite run orders.
-- A localhost dashboard for viewing profiles/scripts/results and starting explicit validation, Groq generation, or load comparison actions.
+- A localhost dashboard for viewing profiles/scripts/results, launching a selected k6 profile, starting validation or Groq generation, and running the paired comparison.
 
 ## Evidence to present
 
@@ -33,10 +33,12 @@ There are also invalid comparison attempts: one interrupted on 2026-12-01 and tw
 3. Open `http://127.0.0.1:8765`. The first tab **Créer un test** is the interactive demo workbench.
 4. Show the selected `openapi.json`, the editable natural-language request and environment/SLA fields. Load the saved plan first if you want to avoid a provider call.
 5. For a live AI step, confirm the Groq cost acknowledgement and click **Générer un plan avec Groq**. Inspect the returned JSON and validation status; activate only a valid plan.
-6. Click **Générer les scripts k6**. Open **Profils & scripts** to preview the rendered scripts, then use **Vue d’ensemble → Validate plan + scripts** for schema validation and `k6 inspect` (no API traffic).
-7. In **Résultats**, show the saved successful comparison pairs and explain why they do not establish a winner; failed/incomplete runs are marked separately.
-8. Only if the API preflight is healthy and you want a live test, tick the comparison confirmation and run one paced pair. The two scripts take about four minutes total and can receive hundreds of MB of response data.
-9. Explain limits: one API, local machine/database, small AI-generation sample, no controlled Docker resource limits, no CPU/memory telemetry, and preliminary comparisons.
+6. Click **Générer les scripts k6**. Open **Profils & scripts** to preview the rendered scripts and use **Valider plan + scripts** for schema validation and `k6 inspect` (no API traffic).
+7. In **Exécuter**, start with **Smoke**. Confirm the local API is ready, launch the profile, and present the metric cards and threshold indicators. Expand the logs only if you need to show raw k6 output. The runner checks `GET /members/1` before it starts k6.
+8. Open **Historique** to show saved Smoke/Load/Stress/Spike/Soak runs, filter by profile, and explain passed versus missed thresholds. The page reads local summary artifacts; runs without a recorded exit code are marked for review.
+9. In **Résultats comparatifs**, show the saved AI/manual pairs and explain why they do not establish a winner; failed/incomplete runs are marked separately. The table includes requests, throughput, average/p95 latency, errors, checks and received data.
+10. Only if the API preflight is healthy and you want a live comparison, tick its confirmation and run one paced pair. The two scripts take about four minutes total and can receive hundreds of MB of response data.
+11. Explain limits: one API, local machine/database, small AI-generation sample, no controlled Docker resource limits, no CPU/memory telemetry, and preliminary comparisons.
 
 Avoid the optional Groq action during a graded demo unless you have confirmed the local `.env` is configured and accept that the provider request may incur cost. A saved candidate can be demonstrated without another LLM call.
 
@@ -64,7 +66,7 @@ Accept a pair as comparison evidence only if both k6 processes exit 0, each repo
 
 ## Work still requiring human action
 
-- Run the dashboard locally and confirm the page is usable on the presentation machine.
+- Run the dashboard locally and confirm its profile runner/results render correctly on the presentation machine; this change has not been exercised here.
 - Complete `docs/HUMAN_REVIEW_TEMPLATE.md` for the exact AI candidate used in the demo, review its safety, and record the candidate hash and reviewer decision.
 - Verify `openapi.json` against the running Springdoc output, especially the manually added pagination path.
 - If a new comparison is needed, run it after the API preflight and retain all artifacts; do not claim a winner from the current small sample.

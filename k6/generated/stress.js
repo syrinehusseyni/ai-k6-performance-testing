@@ -4,7 +4,7 @@ import http from 'k6/http';
 import { check } from 'k6';
 
 const baseUrl = (__ENV.BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
-const total = 90;
+const total = 100;
 
 export const options = {
   scenarios: {
@@ -12,29 +12,26 @@ export const options = {
       executor: 'ramping-vus',
       startVUs: 0,
       stages: [
-      { duration: "1m", target: 25 },
-      { duration: "2m", target: 50 },
-      { duration: "2m", target: 100 },
-      { duration: "2m", target: 150 },
-      { duration: "1m", target: 0 },
+      { duration: "5m", target: 80 },
+      { duration: "5m", target: 80 },
       ],
       gracefulRampDown: '10s',
     },
   },
   thresholds: {
-    http_req_duration: ['p(95)<1500'],
-    http_req_failed: ['rate<0.1'],
+    http_req_duration: ['p(95)<800'],
+    http_req_failed: ['rate<0.05'],
     checks: ['rate>0.99'],
   },
 };
 
 function chooseOperation() {
   const draw = Math.random() * total;
-  if (draw < 25) return { operation: "findOneMemberById", method: "GET", path: "/members/1" };
-  if (draw < 40) return { operation: "findOneMemberByCin", method: "GET", path: "/members/search/cin?cin=E0000000" };
-  if (draw < 55) return { operation: "findOneMemberByEmail", method: "GET", path: "/members/search/email?email=ens0%40lab.tn" };
-  if (draw < 75) return { operation: "findEtudiantsByEncadrant", method: "GET", path: "/members/enseignant/1/etudiants" };
-  if (draw < total) return { operation: "findMembers", method: "GET", path: "/members" };
+  if (draw < 50) return { operation: "findMembers", method: "GET", path: "/members" };
+  if (draw < 70) return { operation: "findOneMemberById", method: "GET", path: "/members/1" };
+  if (draw < 85) return { operation: "findMembersPaginated", method: "GET", path: "/members/page?page=0&size=100" };
+  if (draw < 95) return { operation: "findOneMemberByCin", method: "GET", path: "/members/search/cin?cin=E0000000" };
+  if (draw < total) return { operation: "findEtudiantsByEncadrant", method: "GET", path: "/members/enseignant/1/etudiants" };
 }
 
 export default function () {
